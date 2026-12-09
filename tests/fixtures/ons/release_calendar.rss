@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>ONS Release Calendar RSS Feed.</title>
+    <link>https://www.ons.gov.uk/releasecalendar</link>
+    <description>Latest ONS releases</description>
+    <item>
+      <title>Deaths registered weekly in England and Wales, provisional: week ending 27 November 2026</title>
+      <link>https://www.ons.gov.uk/releases/deathsregisteredweeklyinenglandandwalesprovisionalweekending27november2026</link>
+      <description>Provisional number of deaths registered in England and Wales in the latest weeks.</description>
+      <guid>https://www.ons.gov.uk/releases/deathsregisteredweeklyinenglandandwalesprovisionalweekending27november2026</guid>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 +0000</pubDate>
+    </item>
+<item>
+      <title>Drug misuse in England and Wales: year ending March 2026</title>
+      <link>https://www.ons.gov.uk/releases/drugmisuseinenglandandwalesyearendingmarch2026</link>
+      <description>An overview of the extent and trends in the use of controlled drugs for people aged 16 to 59 years. Data are from the Crime Survey for England and Wales.</description>
+      <guid>https://www.ons.gov.uk/releases/drugmisuseinenglandandwalesyearendingmarch2026</guid>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 +0000</pubDate>
+    </item>
+<item>
+      <title>The UK Tourism Satellite Account (UK-TSA): 2024</title>
+      <link>https://www.ons.gov.uk/releases/theuktourismsatelliteaccountuktsa2024</link>
+      <description>Annual inbound, outbound and domestic expenditure on tourism, internal tourism consumption and employment for the tourism industries.</description>
+      <guid>https://www.ons.gov.uk/releases/theuktourismsatelliteaccountuktsa2024</guid>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 +0000</pubDate>
+    </item>
+<item>
+      <title>The UK Tourism Satellite Account (UK-TSA): 2024</title>
+      <link>https://www.ons.gov.uk/releases/theuktourismsatelliteaccountuktsa2024</link>
+      <description>Annual inbound, outbound and domestic expenditure on tourism, internal tourism consumption and employment for the tourism industries.</description>
+      <guid>https://www.ons.gov.uk/releases/theuktourismsatelliteaccountuktsa2024</guid>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 +0000</pubDate>
+    </item>
+</channel>
+</rss>

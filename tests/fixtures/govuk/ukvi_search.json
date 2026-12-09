@@ -1,0 +1,130 @@
+{
+ "results": [
+  {
+   "title": "Democratic Republic of the Congo: country policy and information notes",
+   "link": "/government/publications/democratic-republic-of-the-congo-country-policy-and-information-notes",
+   "public_timestamp": "2026-12-09T16:41:53Z",
+   "content_store_document_type": "guidance",
+   "description": "Guidance used by UK Visas and Immigration to make decisions in asylum and human rights applications.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/democratic-republic-of-the-congo-country-policy-and-information-notes",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Immigration Rules archive: 30 November 2026 to 8 December 2026",
+   "link": "/government/publications/immigration-rules-archive-30-november-2026-to-8-december-2026",
+   "public_timestamp": "2026-12-09T15:46:42Z",
+   "content_store_document_type": "guidance",
+   "description": "Immigration Rules archive for 30 November 2026 to 8 December 2026.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/immigration-rules-archive-30-november-2026-to-8-december-2026",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Archive: Immigration Rules",
+   "link": "/government/collections/archive-immigration-rules",
+   "public_timestamp": "2026-12-09T15:46:12Z",
+   "content_store_document_type": "document_collection",
+   "description": "Immigration Rules archive.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/collections/archive-immigration-rules",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Using the ‘EU Exit: ID Document Check’ app",
+   "link": "/guidance/using-the-eu-exit-id-document-check-app",
+   "public_timestamp": "2026-12-09T15:43:27Z",
+   "content_store_document_type": "detailed_guide",
+   "description": "Information for EU citizens and their families applying to the EU Settlement Scheme.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/guidance/using-the-eu-exit-id-document-check-app",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Terms and conditions for booking and taking the Life in the UK Test",
+   "link": "/government/publications/terms-and-conditions-for-booking-and-taking-the-life-in-the-uk-test",
+   "public_timestamp": "2026-12-09T15:43:10Z",
+   "content_store_document_type": "guidance",
+   "description": "These full terms and conditions explain the applicant’s obligations and what they can expect when booking and taking the Life in the UK Test.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/terms-and-conditions-for-booking-and-taking-the-life-in-the-uk-test",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Prove your English language abilities with a secure English language test (SELT)",
+   "link": "/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt",
+   "public_timestamp": "2026-12-09T15:42:59Z",
+   "content_store_document_type": "detailed_guide",
+   "description": "For visa or citizenship applications, you may need to prove your knowledge of English by passing a secure English language test (SELT).",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Apply to change your permission to allow access to public funds",
+   "link": "/government/publications/application-for-change-of-conditions-of-leave-to-allow-access-to-public-funds-if-your-circumstances-change",
+   "public_timestamp": "2026-12-09T15:42:25Z",
+   "content_store_document_type": "form",
+   "description": "Apply for access to public funds if your permission is based on your family or private life, or you hold a BN(O) visa, and your financial circumstances change.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/application-for-change-of-conditions-of-leave-to-allow-access-to-public-funds-if-your-circumstances-change",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Information booklet for asylum applications",
+   "link": "/government/publications/information-booklet-for-asylum-applications",
+   "public_timestamp": "2026-12-09T15:41:01Z",
+   "content_store_document_type": "guidance",
+   "description": "Information booklet for those who have registered, or are considering registering, an asylum application in the UK.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/information-booklet-for-asylum-applications",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Indefinite leave to remain in the UK: your rights and status",
+   "link": "/guidance/indefinite-leave-to-remain-in-the-uk-your-rights-and-status",
+   "public_timestamp": "2026-12-09T15:40:14Z",
+   "content_store_document_type": "detailed_guide",
+   "description": "Information about what it means to have indefinite leave to remain (ILR) in the UK, also known as settlement.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/guidance/indefinite-leave-to-remain-in-the-uk-your-rights-and-status",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  },
+  {
+   "title": "Updates on the move to eVisas",
+   "link": "/government/publications/updates-on-the-move-to-evisas",
+   "public_timestamp": "2026-12-09T15:39:56Z",
+   "content_store_document_type": "guidance",
+   "description": "Information on the the move from physical immigration documents to eVisas.",
+   "index": "govuk",
+   "es_score": null,
+   "_id": "/government/publications/updates-on-the-move-to-evisas",
+   "elasticsearch_type": "edition",
+   "document_type": "edition"
+  }
+ ],
+ "total": 2595,
+ "start": 0,
+ "aggregates": {},
+ "suggested_queries": [],
+ "suggested_autocomplete": [],
+ "es_cluster": "A"
+}

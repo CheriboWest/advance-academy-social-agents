@@ -1,0 +1,104 @@
+{
+ "totalResults": 104,
+ "results": [
+  {
+   "value": {
+    "id": 1969322,
+    "memberId": 533,
+    "member": null,
+    "memberRole": "The Minister of State, Home Office",
+    "uin": "HLWS559",
+    "dateMade": "2026-12-08T00:00:00",
+    "answeringBodyId": 1,
+    "answeringBodyName": "Home Office",
+    "title": "Unexplained Wealth Orders Annual Report 2025-2026",
+    "text": "My right hon. Friend the Minister of State for Security (Dan Jarvis) has today made the following Written Ministerial Statement:Today, the unexplained wealth order (UWO) report for the period 2025 to 2026 has been laid before Parliament. The unexplained w...",
+    "house": "Lords",
+    "noticeNumber": 0,
+    "hasAttachments": false,
+    "hasLinkedStatements": true,
+    "linkedStatements": [
+     {
+      "linkedStatementId": 1969318,
+      "linkType": "JointStatement",
+      "linkDate": "2026-12-08T00:00:00"
+     }
+    ],
+    "attachments": []
+   },
+   "links": [
+    {
+     "rel": "self",
+     "href": "/Statements/94358",
+     "method": "GET"
+    }
+   ]
+  },
+  {
+   "value": {
+    "id": 1969318,
+    "memberId": 4243,
+    "member": null,
+    "memberRole": "The Minister of State for Security",
+    "uin": "HCWS551",
+    "dateMade": "2026-12-08T00:00:00",
+    "answeringBodyId": 1,
+    "answeringBodyName": "Home Office",
+    "title": "Unexplained Wealth Orders Annual Report 2025-2026",
+    "text": "Today, the unexplained wealth order (UWO) report for the period 2025 to 2026 has been laid before Parliament. The unexplained wealth order report details the number of UWOs made by the High Court in England and Wales during that period, and the number of ...",
+    "house": "Commons",
+    "noticeNumber": 5,
+    "hasAttachments": false,
+    "hasLinkedStatements": true,
+    "linkedStatements": [
+     {
+      "linkedStatementId": 1969322,
+      "linkType": "JointStatement",
+      "linkDate": "2026-12-08T00:00:00"
+     }
+    ],
+    "attachments": []
+   },
+   "links": [
+    {
+     "rel": "self",
+     "href": "/Statements/94359",
+     "method": "GET"
+    }
+   ]
+  },
+  {
+   "value": {
+    "id": 1967668,
+    "memberId": 533,
+    "member": null,
+    "memberRole": "The Minister of State, Home Office",
+    "uin": "HLWS542",
+    "dateMade": "2026-12-03T00:00:00",
+    "answeringBodyId": 1,
+    "answeringBodyName": "Home Office",
+    "title": "Update on tackling cybercrime",
+    "text": "My right hon. Friend the Minister of State for Security (Dan Jarvis) has today made the following Written Ministerial Statement:Ransomware remains one of the most serious cyber threats facing the United Kingdom. It causes significant disruption to busines...",
+    "house": "Lords",
+    "noticeNumber": 0,
+    "hasAttachments": false,
+    "hasLinkedStatements": true,
+    "linkedStatements": [
+     {
+      "linkedStatementId": 1967665,
+      "linkType": "JointStatement",
+      "linkDate": "2026-12-03T00:00:00"
+     }
+    ],
+    "attachments": []
+   },
+   "links": [
+    {
+     "rel": "self",
+     "href": "/Statements/94360",
+     "method": "GET"
+    }
+   ]
+  }
+ ]
+}

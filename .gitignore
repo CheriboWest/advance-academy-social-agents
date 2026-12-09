@@ -1,0 +1,10 @@
+# Per-run scratch output
+data/
+# Checkout of the `state` branch (separate clone, see scripts/state_io.py)
+state/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/settings.local.json
+.env

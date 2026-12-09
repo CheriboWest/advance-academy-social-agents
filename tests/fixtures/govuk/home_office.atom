@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xml:lang="en-GB" xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:www.gov.uk,2005:/government/organisations/home-office</id>
+  <link rel="alternate" type="text/html" href="https://www.gov.uk/government/organisations/home-office"/>
+  <link rel="self" type="application/atom+xml" href="https://www.gov.uk/government/organisations/home-office.atom"/>
+  <title>Home Office - Activity on GOV.UK</title>
+  <author>
+    <name>HM Government</name>
+  </author>
+  <updated>2026-12-09T16:36:09Z</updated>
+  <entry>
+    <id>https://www.gov.uk/government/publications/application-for-registration-as-a-british-citizen-form-ard#2026-12-09T16:36:09Z</id>
+    <updated>2026-12-09T16:36:09Z</updated>
+    <link rel="alternate" type="text/html" href="https://www.gov.uk/government/publications/application-for-registration-as-a-british-citizen-form-ard"/>
+    <title>Form: Application for registration as a British citizen (form ARD)</title>
+    <category label="Form" term="Form"/>
+    <summary>Apply to become a British citizen if you missed out on citizenship because of something that was not your fault.</summary>
+  </entry>
+<entry>
+    <id>https://www.gov.uk/government/statistics/announcements/monthly-entry-clearance-visa-applications-december-2026#2026-12-09T16:02:48Z</id>
+    <updated>2026-12-09T16:02:48Z</updated>
+    <link rel="alternate" type="text/html" href="https://www.gov.uk/government/statistics/announcements/monthly-entry-clearance-visa-applications-december-2026"/>
+    <title>Official Statistics: Monthly entry clearance visa applications: December 2026</title>
+    <category label="Official Statistics" term="Official Statistics"/>
+    <summary>Statistics on visa applications for people coming to the UK for work, study and family reasons.</summary>
+  </entry>
+<entry>
+    <id>https://www.gov.uk/government/publications/immigration-rules-archive-30-november-2026-to-8-december-2026#2026-12-09T15:46:42Z</id>
+    <updated>2026-12-09T15:46:42Z</updated>
+    <link rel="alternate" type="text/html" href="https://www.gov.uk/government/publications/immigration-rules-archive-30-november-2026-to-8-december-2026"/>
+    <title>Guidance: Immigration Rules archive: 30 November 2026 to 8 December 2026</title>
+    <category label="Guidance" term="Guidance"/>
+    <summary>Immigration Rules archive for 30 November 2026 to 8 December 2026.</summary>
+  </entry>
+<entry>
+    <id>https://www.gov.uk/guidance/using-the-eu-exit-id-document-check-app#2026-12-09T15:43:27Z</id>
+    <updated>2026-12-09T15:43:27Z</updated>
+    <link rel="alternate" type="text/html" href="https://www.gov.uk/guidance/using-the-eu-exit-id-document-check-app"/>
+    <title>Using the ‘EU Exit: ID Document Check’ app</title>
+    <summary>Information for EU citizens and their families applying to the EU Settlement Scheme.</summary>
+  </entry>
+<entry>
+    <id>https://www.gov.uk/guidance/prove-your-right-to-work-eu-eea-and-swiss-citizens#2026-12-09T15:41:26Z</id>
+    <updated>2026-12-09T15:41:26Z</updated>
+    <link rel="alternate" type="text/html" href="https://www.gov.uk/guidance/prove-your-right-to-work-eu-eea-and-swiss-citizens"/>
+    <title>Prove your right to work: EU, EEA and Swiss citizens</title>
+    <summary>Information for EU, EEA and Swiss citizens on proving your right to work from 1 July 2021.</summary>
+  </entry>
+<entry>
+    <id>https://www.gov.uk/government/publications/view-and-prove-your-immigration-status-evisa#2026-12-09T15:40:42Z</id>
+    <updated>2026-12-09T15:40:42Z</updated>
+    <link rel="alternate" type="text/html" href="https://www.gov.uk/government/publications/view-and-prove-your-immigration-status-evisa"/>
+    <title>Promotional material: View and prove your immigration status (eVisa)</title>
+    <category label="Promotional material" term="Promotional material"/>
+    <summary>Information for EU, EEA and Swiss citizens on viewing and proving your immigration status (eVisa).</summary>
+  </entry>
+</feed>

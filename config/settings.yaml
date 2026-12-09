@@ -1,0 +1,61 @@
+# Runtime settings. Change behaviour here, not in code.
+
+timezone: Europe/London
+
+# Morning brief
+brief_language: en          # en | vi
+max_brief_items: 8          # hard cap (Critical items are always included, even above the cap)
+min_brief_items: 5          # show at least this many if available
+
+# Volume / usage control
+lookback_days: 7            # items published earlier than this are never treated as new
+max_new_items: 40           # cap on items passed to triage per run (rest stay "new" for tomorrow)
+max_items_per_run: 15       # cap on items analysed by subagents per run
+seen_retention_days: 120    # prune processed ids older than this
+
+# Delivery. task_notification = the scheduled task's own notification (final message). Always on.
+# Optional channels need the matching connector + an allow rule in .claude/settings.json.
+delivery:
+  task_notification: true
+  slack:
+    enabled: false
+    channel: ""             # e.g. "#content-agent"
+  gmail_draft:
+    enabled: false
+    to: ""                  # Gmail connector can usually only create drafts
+
+# Error alerting
+alerts:
+  min_failed_sources: 3     # alert if this many sources fail in one run
+  consecutive_failure_days: 3  # alert if one source fails this many runs in a row
+
+# State persistence (see scripts/state_io.py). If pushing to state_branch is refused,
+# the run falls back to state_branch_fallback and reports it.
+state_branch: state
+state_branch_fallback: claude/state
+
+# Official domains: immigration claims may only cite these. verify_quotes.py only fetches these.
+official_domains:
+  - www.gov.uk
+  - assets.publishing.service.gov.uk
+  - www.legislation.gov.uk
+  - questions-statements.parliament.uk
+  - bills.parliament.uk
+  - committees.parliament.uk
+  - publications.parliament.uk
+  - hansard.parliament.uk
+  - www.ons.gov.uk
+
+# Notion (filled in once the databases exist; see .claude/skills/notion-sync/SKILL.md)
+notion:
+  parent_page: "Content AI Agent"
+  ideas_data_source: ""     # Notion data source / database id or URL
+  agent_log_data_source: ""
+  link_inbox_data_source: ""
+  owner_name: ""            # the Owner (boss) as shown in Notion; only they approve Immigration ideas
+
+# Content mix targets (Phase 2 placeholder: no data yet, not used for scoring in Phase 1)
+content_mix:
+  immigration: null
+  job_market: null
+  evergreen: null

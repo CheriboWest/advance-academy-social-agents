@@ -1,0 +1,147 @@
+{
+ "items": [
+  {
+   "committee": {
+    "id": 172,
+    "name": "Constitution Committee",
+    "house": "Lords"
+   },
+   "description": "7th Report - Immigration and Asylum Bill",
+   "id": 56297,
+   "publicationStartDate": "2026-12-09T14:12:00",
+   "governmentResponses": {
+    "publication": [],
+    "responseDeadline": null,
+    "responseExcepted": false
+   },
+   "publicationEndDate": null,
+   "documents": [],
+   "hcNumber": null,
+   "hlPaper": {
+    "number": "HL Paper 107",
+    "sessionId": 40,
+    "sessionDescription": "2026-27"
+   },
+   "type": {
+    "id": 1,
+    "name": "Report",
+    "description": "Reports are agreed formally by a committee and published by order of the House. They are often the product of a committee inquiry.",
+    "governmentCanRespond": true,
+    "canBeResponse": false,
+    "iconKey": null,
+    "pluralVersion": "Reports"
+   },
+   "responseToPublicationId": null,
+   "additionalContentUrl": "https://publications.parliament.uk/pa/ld5902/ldselect/ldconst/107/10702.htm",
+   "additionalContentUrl2": "https://publications.parliament.uk/pa/ld5902/ldselect/ldconst/107/107.pdf",
+   "respondingDepartment": null
+  },
+  {
+   "committee": {
+    "id": 173,
+    "name": "Delegated Powers and Regulatory Reform Committee",
+    "house": "Lords"
+   },
+   "description": "Submission by JUSTICE on the Immigration and Asylum Bill",
+   "id": 56290,
+   "publicationStartDate": "2026-12-09T00:00:00",
+   "governmentResponses": {
+    "publication": [],
+    "responseDeadline": null,
+    "responseExcepted": false
+   },
+   "publicationEndDate": null,
+   "documents": [
+    {
+     "documentId": 317237,
+     "files": [
+      {
+       "fileName": "JUSTICE Letter to Delegated Powers and Regulatory Reform Committee - Immigration and Asylum Bill.pdf",
+       "fileSize": 1972088,
+       "fileDataFormat": "OriginalFormat",
+       "url": null,
+       "documentPurpose": {
+        "id": 1,
+        "name": "Standard",
+        "description": null,
+        "label": "standard",
+        "sortOrder": 10
+       },
+       "format": "pdf"
+      }
+     ]
+    }
+   ],
+   "hcNumber": null,
+   "hlPaper": null,
+   "type": {
+    "id": 8,
+    "name": "Scrutiny evidence",
+    "description": "Evidence received in the course of conducting legislative scrutiny.",
+    "governmentCanRespond": false,
+    "canBeResponse": false,
+    "iconKey": null,
+    "pluralVersion": "Scrutiny evidence"
+   },
+   "responseToPublicationId": null,
+   "additionalContentUrl": null,
+   "additionalContentUrl2": null,
+   "respondingDepartment": null
+  },
+  {
+   "committee": {
+    "id": 93,
+    "name": "Human Rights (Joint Committee)",
+    "house": "Joint"
+   },
+   "description": "Correspondence from the Minister for Border Security and Asylum regarding the Immigration and Asylum Bill, 1 December 2026",
+   "id": 56176,
+   "publicationStartDate": "2026-12-03T12:07:00",
+   "governmentResponses": {
+    "publication": [],
+    "responseDeadline": null,
+    "responseExcepted": false
+   },
+   "publicationEndDate": null,
+   "documents": [
+    {
+     "documentId": 316726,
+     "files": [
+      {
+       "fileName": "08c - Response from the Home office to JCHR Correspondence.pdf",
+       "fileSize": 172259,
+       "fileDataFormat": "OriginalFormat",
+       "url": null,
+       "documentPurpose": {
+        "id": 1,
+        "name": "Standard",
+        "description": null,
+        "label": "standard",
+        "sortOrder": 10
+       },
+       "format": "pdf"
+      }
+     ]
+    }
+   ],
+   "hcNumber": null,
+   "hlPaper": null,
+   "type": {
+    "id": 3,
+    "name": "Correspondence",
+    "description": "Committees exchange letters with government departments and others, often to request information or follow up on recommendations.",
+    "governmentCanRespond": false,
+    "canBeResponse": true,
+    "iconKey": null,
+    "pluralVersion": "Correspondence"
+   },
+   "responseToPublicationId": null,
+   "additionalContentUrl": null,
+   "additionalContentUrl2": null,
+   "respondingDepartment": null
+  }
+ ],
+ "totalResults": 482,
+ "itemsPerPage": 3,
+ "links": []
+}

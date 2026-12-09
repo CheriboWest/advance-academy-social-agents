@@ -1,0 +1,21 @@
+# Weights for the 6 criteria (each scored 0-10 by an analyst using the score-idea skill).
+# Must sum to 1.0. Total = sum(weight * score) * 10  ->  0..100
+weights:
+  audience: 0.25       # Target audience relevance
+  timeliness: 0.20     # Timeliness
+  educational: 0.20    # Educational value
+  conversion: 0.15     # Conversion potential
+  engagement: 0.10     # Engagement potential
+  ease: 0.10           # Ease of production
+
+# Priority rules, evaluated top to bottom; first match wins. Otherwise: Low.
+priority:
+  critical:
+    categories: [Immigration]
+    source_priorities: [Critical]          # the source's default_priority in sources.yaml
+    legal_statuses: [in_force, laid_before_parliament, policy_announced]
+    min_score: 60
+  high:
+    min_score: 70
+  medium:
+    min_score: 50

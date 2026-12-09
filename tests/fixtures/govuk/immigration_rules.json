@@ -1,0 +1,25 @@
+{
+ "base_path": "/guidance/immigration-rules",
+ "title": "Immigration Rules",
+ "public_updated_at": "2026-12-09T08:26:53+00:00",
+ "details": {
+  "change_history": [
+   {
+    "note": "Immigration Rules Appendix T2 Minister of Religion - Updated to reflect Statement of Changes HC 584",
+    "public_timestamp": "2026-10-29T07:21:02Z"
+   },
+   {
+    "note": "Immigration Rules Appendix Temporary Work – Religious Worker - Updated to reflect Statement of Changes HC 584",
+    "public_timestamp": "2026-10-29T07:32:13Z"
+   },
+   {
+    "note": "Immigration Rules: Appendix Student - Changes made in line with Statement of Changes HC 584.",
+    "public_timestamp": "2026-11-30T07:36:53Z"
+   },
+   {
+    "note": "Immigration Rules Appendix EU - Changes made with reference to Statement of Changes HC 584.",
+    "public_timestamp": "2026-12-09T08:26:53Z"
+   }
+  ]
+ }
+}

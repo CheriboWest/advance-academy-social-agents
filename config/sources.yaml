@@ -1,0 +1,142 @@
+# Data sources. Add/remove/disable sources here; no code change needed for existing types.
+#
+# Common fields:
+#   id                unique, stable (used in item ids and source health) - never rename
+#   type              fetcher type, see scripts/fetchers.py FETCHERS
+#   category          Immigration | Job Market | Content Idea
+#   default_priority  Critical | High | Medium | Low  (feeds into priority rules in scoring.yaml)
+#   enabled           default true
+#   include_keywords  optional; keep only items whose title/excerpt contains one (case-insensitive)
+#   exclude_keywords  optional; drop items containing any of these
+#
+# Every endpoint below was checked live on 2026-12-09.
+# Sources with no official feed/API are `type: manual` (not fetched; paste links into Notion Link Inbox).
+
+# ---------- Critical: immigration rules & Home Office ----------
+- id: govuk_immigration_rules
+  type: govuk_page_changes          # each new change note on the page = one item
+  path: /guidance/immigration-rules
+  category: Immigration
+  default_priority: Critical
+
+- id: govuk_statements_of_changes
+  type: govuk_collection            # each document in the collection = one item
+  path: /government/collections/immigration-rules-statement-of-changes
+  category: Immigration
+  default_priority: Critical
+
+- id: govuk_home_office
+  type: feed
+  url: https://www.gov.uk/government/organisations/home-office.atom
+  category: Immigration
+  default_priority: Critical
+  include_keywords: [visa, immigration, migra, student, graduate, sponsor, skilled worker, settlement,
+                     indefinite leave, citizenship, right to work, english language, ukvi, evisa, eta]
+  exclude_keywords: [asylum seeker accommodation, small boats, country policy and information note]
+
+- id: govuk_ukvi
+  type: govuk_search
+  params:
+    filter_organisations: uk-visas-and-immigration
+    count: 50
+  category: Immigration
+  default_priority: Critical
+  exclude_keywords: [country policy and information note, asylum, "immigration rules archive", "archive:",
+                     tuberculosis test clinics]
+
+# ---------- High ----------
+- id: sponsor_register_workers
+  type: sponsor_register
+  path: /government/publications/register-of-licensed-sponsors-workers
+  category: Immigration
+  default_priority: High
+
+- id: govuk_mac
+  type: feed
+  url: https://www.gov.uk/government/organisations/migration-advisory-committee.atom
+  category: Immigration
+  default_priority: High
+  exclude_keywords: [register of interests]
+
+- id: parliament_home_office_statements
+  type: parliament_written_statements
+  params:
+    answeringBodies: 1               # 1 = Home Office (verified)
+    take: 20
+  category: Immigration
+  default_priority: High
+  include_keywords: [visa, immigration, migra, student, graduate, sponsor, skilled worker, settlement, citizenship, border]
+
+- id: parliament_bills_immigration
+  type: parliament_bills
+  params:
+    SearchTerm: immigration
+    SortOrder: DateUpdatedDescending
+    Take: 20
+  category: Immigration
+  default_priority: High
+
+- id: parliament_committee_publications
+  type: parliament_committee_publications
+  params:
+    SearchTerm: immigration
+    Take: 20
+  category: Immigration
+  default_priority: Medium
+
+- id: ukcisa
+  type: manual                      # no RSS/API (checked /feed, /rss, homepage)
+  homepage: https://www.ukcisa.org.uk/
+  category: Immigration
+  default_priority: High
+
+# ---------- Job market ----------
+- id: ons_release_calendar
+  type: feed
+  url: https://www.ons.gov.uk/releasecalendar?rss
+  category: Job Market
+  default_priority: Medium
+  include_keywords: [labour market, employment, unemployment, vacancies, earnings, graduate, young people, neet]
+
+- id: prospects_luminate
+  type: manual                      # no feed
+  homepage: https://luminate.prospects.ac.uk/
+  category: Job Market
+  default_priority: Medium
+
+- id: targetjobs
+  type: manual                      # no feed
+  homepage: https://targetjobs.co.uk/
+  category: Job Market
+  default_priority: Medium
+
+- id: ise
+  type: manual                      # no feed
+  homepage: https://ise.org.uk/
+  category: Job Market
+  default_priority: Medium
+
+- id: gradcracker
+  type: manual                      # 403 for automated clients, no feed
+  homepage: https://www.gradcracker.com/
+  category: Job Market
+  default_priority: Low
+
+- id: bright_network
+  type: manual                      # 403 for automated clients, no feed
+  homepage: https://www.brightnetwork.co.uk/
+  category: Job Market
+  default_priority: Low
+
+- id: cipd
+  type: manual                      # 403 for automated clients, no feed
+  homepage: https://www.cipd.org/uk/
+  category: Job Market
+  default_priority: Low
+
+# ---------- Manual links pasted into Notion "Link Inbox" ----------
+# The daily-run skill copies unprocessed Link Inbox rows to data/raw/manual_inbox.json first.
+- id: manual_inbox
+  type: manual_inbox
+  category: Job Market               # analyst/triage may re-categorise
+  default_priority: Medium

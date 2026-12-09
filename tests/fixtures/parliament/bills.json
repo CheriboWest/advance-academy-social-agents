@@ -1,0 +1,100 @@
+{
+ "items": [
+  {
+   "billId": 4254,
+   "shortTitle": "Immigration and Asylum Bill",
+   "formerShortTitle": null,
+   "currentHouse": "Lords",
+   "originatingHouse": "Commons",
+   "lastUpdate": "2026-12-09T14:15:05.0592045",
+   "billWithdrawn": null,
+   "isDefeated": false,
+   "billTypeId": 1,
+   "introducedSessionId": 40,
+   "includedSessionIds": [
+    40
+   ],
+   "isAct": false,
+   "currentStage": {
+    "id": 21339,
+    "stageId": 2,
+    "sessionId": 40,
+    "description": "2nd reading",
+    "abbreviation": "2R",
+    "house": "Lords",
+    "stageSittings": [
+     {
+      "id": 18833,
+      "stageId": 2,
+      "billStageId": 21339,
+      "billId": 4254,
+      "date": "2027-01-06T00:00:00"
+     }
+    ],
+    "sortOrder": 10
+   }
+  },
+  {
+   "billId": 4264,
+   "shortTitle": "Data Publication and Quality (Immigration, Nationality and Country of Birth) Bill",
+   "formerShortTitle": null,
+   "currentHouse": "Commons",
+   "originatingHouse": "Commons",
+   "lastUpdate": "2026-10-12T15:06:04.884141",
+   "billWithdrawn": null,
+   "isDefeated": false,
+   "billTypeId": 8,
+   "introducedSessionId": 40,
+   "includedSessionIds": [
+    40
+   ],
+   "isAct": false,
+   "currentStage": {
+    "id": 21101,
+    "stageId": 7,
+    "sessionId": 40,
+    "description": "2nd reading",
+    "abbreviation": "2R",
+    "house": "Commons",
+    "stageSittings": [],
+    "sortOrder": 2
+   }
+  },
+  {
+   "billId": 4235,
+   "shortTitle": "Illegal Immigration (Offences) Bill",
+   "formerShortTitle": null,
+   "currentHouse": "Commons",
+   "originatingHouse": "Commons",
+   "lastUpdate": "2026-06-25T11:38:19.5618749",
+   "billWithdrawn": null,
+   "isDefeated": false,
+   "billTypeId": 8,
+   "introducedSessionId": 40,
+   "includedSessionIds": [
+    40
+   ],
+   "isAct": false,
+   "currentStage": {
+    "id": 21007,
+    "stageId": 7,
+    "sessionId": 40,
+    "description": "2nd reading",
+    "abbreviation": "2R",
+    "house": "Commons",
+    "stageSittings": [
+     {
+      "id": 18393,
+      "stageId": 7,
+      "billStageId": 21007,
+      "billId": 4235,
+      "date": "2027-03-12T00:00:00"
+     }
+    ],
+    "sortOrder": 2
+   }
+  }
+ ],
+ "totalResults": 35,
+ "itemsPerPage": 3
+}
