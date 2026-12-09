@@ -269,7 +269,7 @@ def commit(dry_run: bool = False, health_only: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------- cli
-ALLOWED_FLAGS = {"notion_written", "agent_log_written", "brief_sent", "failed"}
+ALLOWED_FLAGS = {"notion_written", "agent_log_written", "agent_log_failed", "brief_sent", "failed"}
 
 
 def main(argv: list[str] | None = None) -> int:

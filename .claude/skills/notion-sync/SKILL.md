@@ -1,0 +1,111 @@
+---
+name: notion-sync
+description: Notion schema and procedures for the Advance Academy agent - read the Link Inbox, upsert Ideas idempotently, count pending reviews, write the Agent Log row, and (once) create the databases. Use in the daily-run Notion steps or when setting up Notion.
+---
+
+# Notion sync
+
+All Notion work happens inside the page/teamspace **"Content AI Agent"** (`config/settings.yaml →
+notion.parent_page`). Database ids are in `config/settings.yaml → notion.*_data_source`. If an id
+is empty, search for the database by name under that page and tell the user to save the id.
+
+Hard rules (also enforced by `.claude/hooks/guard_rules.py`):
+- Never set `Status` to `Approved`; never write `Approved by` / `Approved at`.
+- On an existing page never change `Status`, `Approved by`, `Approved at`, `Planned publish date`
+  — those belong to humans. Create pages with `Status = New` only.
+- Never delete, move or archive pages.
+
+Tools (Notion connector): `notion-search`, `notion-fetch` (read a page/database, get schema and
+data source ids), `notion-query-data-sources` / `notion-query-database-view` (filtered reads),
+`notion-create-pages`, `notion-update-page`. Property names below are exact.
+
+## Databases
+
+### Ideas
+| Property | Type | Notes |
+|---|---|---|
+| Title | title | analysis `title` |
+| Summary | text | `summary_en` + blank line + `summary_vi` |
+| Category | select | Immigration / Job Market / Content Idea |
+| Priority | select | Critical / High / Medium / Low (from score.py) |
+| Score | number | total 0–100 (from score.py) |
+| Audience, Timeliness, Educational, Conversion, Engagement, Ease | number ×6 | sub-scores 0–10 |
+| Sources | url | first source; all sources listed in page body |
+| Key quote | text | verbatim `key_quote.text` |
+| Verification status | select | Verified / Needs verification |
+| Effective date | date | `immigration.effective_date` (empty if null) |
+| Suggested format | text | |
+| Suggested platforms | multi-select | FB Personal (VI), FB Page (VI), FB Group (VI), Instagram (EN), Threads (VI), TikTok (EN), TikTok (VI), YouTube Shorts (EN) |
+| Status | select | New / Approved / Rejected / Later — agent writes **New only, on create** |
+| Requires owner approval | checkbox | true for Category = Immigration |
+| Approved by | person | humans only |
+| Approved at | date | humans only |
+| Planned publish date | date | humans only |
+| Created by agent run | text | run id, e.g. `2026-12-10` |
+| Item ID | text | **idempotency key** = analysis `id` |
+
+Page body (markdown): `## Analysis` with every `immigration` / `job_market` field as a labelled
+line; `## Claims` (statement — quote — link); `## Sources` (all URLs); `## Scoring rationale`;
+`## Verification` (status, rounds, issues, quote checks).
+
+### Agent Log
+| Property | Type |
+|---|---|
+| Run ID | title (`YYYY-MM-DD`, reruns `YYYY-MM-DD-rerunN`) |
+| Run date | date |
+| Status | select: Success / Partial / Failed |
+| Items fetched / Items new / Items written | number ×3 |
+| Failed sources | multi-select (source ids) |
+| Errors | text |
+| Duration (s) | number |
+| Brief | text (first ~1,800 chars of data/brief.md) |
+
+### Link Inbox
+| Property | Type |
+|---|---|
+| URL | title (or url) |
+| Note | text |
+| Added by | created by |
+| Processed | checkbox |
+| Processed in run | text |
+
+### Views (create once, by hand or via connector if supported)
+- Ideas → **Cần duyệt**: Status = New; sort Requires owner approval desc, Priority (Critical→Low), Score desc.
+- Ideas → **Today's Brief**: Created by agent run = today's run id (or Created time = today); sort Score desc.
+- Ideas → **By Category**: board grouped by Category.
+- Agent Log → **Agent Log**: table sorted by Run date desc.
+If views cannot be created through the connector, follow `docs/notion-setup.md`.
+
+## Procedures
+
+### A. Read Link Inbox (start of run)
+Query Link Inbox where `Processed` is unchecked. Write `data/raw/manual_inbox.json`:
+`[{"url": ..., "note": ..., "notion_page_id": ...}]` (empty list if none). Do not mark them yet.
+
+### B. Upsert Ideas (after finalize)
+Input: `data/scored.json` (all analysed items, with `total`, `priority`) — write **every** scored
+item, not only those in the brief. For each:
+1. Query Ideas where `Item ID` = id. If found → `notion-update-page` with analysis fields only
+   (Summary, scores, Score, Priority, Sources, Key quote, Verification status, Effective date,
+   Suggested format/platforms) — never Status/approval fields. If not found →
+   `notion-create-pages` (batch up to 10 per call) with `Status = New`.
+2. Append the id to `data/notion_written.json` → `{"written": [ids]}` **after** the call succeeds.
+   Only ids in that file are marked processed in state; failures are retried tomorrow.
+3. Mark the Link Inbox rows whose URLs were analysed or dropped: `Processed = true`,
+   `Processed in run = <run id>`.
+Then `python3 -m scripts.state_io mark notion_written`.
+
+### C. Review status (for the brief)
+Query Ideas: count `Status = New` older than 3 days (awaiting review), and list Immigration ideas
+with `Status = Approved` whose `Approved by` is not the Owner (`notion.owner_name`) — report these
+in the brief as "approved by non-owner, please confirm". Read only; change nothing.
+
+### D. Agent Log (end of run)
+Query Agent Log for `Run ID` = run id. Update if present, else create. Status: `Failed` if the run
+hit the failure path, `Partial` if any source failed or any Notion write failed, else `Success`.
+Then `python3 -m scripts.state_io mark agent_log_written`. If Notion is unreachable, put the error at
+the top of the final message and run `python3 -m scripts.state_io mark agent_log_failed --note "<error>"`.
+
+### E. One-time setup (only when asked, in an interactive session)
+Under the "Content AI Agent" page create the three databases with the properties above (use
+`notion-create-database` if available), then print their ids for `config/settings.yaml`.

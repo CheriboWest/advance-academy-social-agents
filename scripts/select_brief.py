@@ -38,7 +38,9 @@ def brief_entry(a: dict) -> dict:
         "effective_date": imm.get("effective_date"),
         "legal_status": imm.get("legal_status"),
         "who_is_affected": imm.get("who_is_affected"),
-        "client_impact": imm.get("client_impact") or a.get("client_impact"),
+        "client_impact": imm.get("client_impact") or (a.get("job_market") or {}).get("client_impact")
+        or a.get("client_impact"),
+        "key_facts": (a.get("job_market") or {}).get("key_facts"),
         "key_quote": a.get("key_quote"),
         "sources": a.get("sources") or [item.get("url")],
         "verification_status": (a.get("verification") or {}).get("status", "Needs verification"),

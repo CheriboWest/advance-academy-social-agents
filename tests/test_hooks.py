@@ -1,0 +1,148 @@
+"""Hooks are tested by piping a simulated tool-call payload into the script, like Claude Code does."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+GUARD = ROOT / ".claude" / "hooks" / "guard_rules.py"
+STOP = ROOT / ".claude" / "hooks" / "check_run_complete.py"
+NOTION = "mcp__claude_ai_Notion__"
+
+
+def run(script, payload, project):
+    proc = subprocess.run([sys.executable, str(script)], input=json.dumps(payload), capture_output=True,
+                          text=True, env={"CLAUDE_PROJECT_DIR": str(project), "PATH": "/usr/bin:/bin"})
+    return proc.returncode, proc.stderr
+
+
+def guard(tool, tool_input, project):
+    return run(GUARD, {"tool_name": tool, "tool_input": tool_input, "cwd": str(project)}, project)
+
+
+# ------------------------------------------------------------- Notion approval
+@pytest.mark.parametrize("tool_input", [
+    {"page_id": "p", "properties": {"Status": "Approved"}},
+    {"page_id": "p", "command": "update_properties", "properties": {"Status": {"select": {"name": "Approved"}}}},
+    {"pages": [{"properties": {"Title": "x", "status": "approved"}}]},
+    {"page_id": "p", "properties": json.dumps({"Status": "Approved"})},
+    {"page_id": "p", "properties": {"Approved by": "Agent"}},
+    {"page_id": "p", "properties": {"Approved at": "2026-12-10"}},
+    {"data": "UPDATE ideas SET Status = 'Approved'"},
+])
+def test_notion_approval_writes_blocked(tmp_path, tool_input):
+    for tool in ("notion-update-page", "notion-create-pages", "some-future-write-tool"):
+        code, err = guard(NOTION + tool, tool_input, tmp_path)
+        assert code == 2, (tool, tool_input)
+        assert "human" in err
+
+
+@pytest.mark.parametrize("tool,tool_input", [
+    ("notion-create-pages", {"pages": [{"properties": {"Title": "Idea", "Status": "New"}}]}),
+    ("notion-update-page", {"page_id": "p", "properties": {"Score": 72, "Status": "New"}}),
+    ("notion-create-pages", {"pages": [{"content": "This rule was approved by Parliament on 1 Jan."}]}),
+    ("notion-query-data-sources", {"query": "SELECT * FROM ideas WHERE Status = 'Approved'"}),
+    ("notion-search", {"query": "Status Approved"}),
+])
+def test_notion_allowed(tmp_path, tool, tool_input):
+    assert guard(NOTION + tool, tool_input, tmp_path)[0] == 0
+
+
+# ------------------------------------------------------------- social media
+@pytest.mark.parametrize("tool", [
+    "mcp__facebook__create_post", "mcp__claude_ai_Instagram__publish", "mcp__buffer__anything",
+    "mcp__tiktok__upload", "mcp__some_cms__publish_post", "mcp__x__schedule_tweet",
+])
+def test_social_tools_blocked(tmp_path, tool):
+    assert guard(tool, {}, tmp_path)[0] == 2
+
+
+@pytest.mark.parametrize("tool", ["mcp__claude_ai_Slack__slack_send_message", "mcp__claude_ai_Gmail__create_draft",
+                                  "mcp__claude_ai_Slack__slack_read_thread"])
+def test_other_tools_allowed(tmp_path, tool):
+    assert guard(tool, {}, tmp_path)[0] == 0
+
+
+@pytest.mark.parametrize("cmd", [
+    "curl -X POST https://graph.facebook.com/v19.0/me/feed -d message=hi",
+    "python -c \"import requests; requests.post('https://open.tiktokapis.com/v2/post/publish/')\"",
+])
+def test_social_api_bash_blocked(tmp_path, cmd):
+    assert guard("Bash", {"command": cmd}, tmp_path)[0] == 2
+
+
+# ------------------------------------------------------------- git push
+@pytest.mark.parametrize("cmd", ["git push origin main", "git push origin HEAD:main", "git push -u origin master",
+                                 "git push --force origin claude/x", "git push origin --delete state",
+                                 "git push origin +claude/x", "cd x && git push origin main"])
+def test_protected_git_push_blocked(tmp_path, cmd):
+    assert guard("Bash", {"command": cmd}, tmp_path)[0] == 2
+
+
+def test_feature_branch_push_allowed_only_outside_run(tmp_path):
+    cmd = {"command": "git push -u origin claude/determined-faraday-1clv4q"}
+    assert guard("Bash", cmd, tmp_path)[0] == 0
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / ".run_active").write_text("live")
+    assert guard("Bash", cmd, tmp_path)[0] == 2
+    assert guard("Bash", {"command": "git -C state push origin HEAD:state"}, tmp_path)[0] == 2
+
+
+@pytest.mark.parametrize("cmd", ["python -m scripts.state_io commit", "git status", "git log --oneline",
+                                 "python -m pytest"])
+def test_safe_bash_allowed(tmp_path, cmd):
+    assert guard("Bash", {"command": cmd}, tmp_path)[0] == 0
+
+
+# ------------------------------------------------------------- writes during a run
+def test_writes_outside_data_blocked_only_during_run(tmp_path):
+    (tmp_path / "data").mkdir()
+    code_file = {"file_path": str(tmp_path / "scripts" / "score.py"), "content": "x"}
+    data_file = {"file_path": str(tmp_path / "data" / "analysis" / "a.json"), "content": "{}"}
+    assert guard("Write", code_file, tmp_path)[0] == 0, "dev sessions may edit code"
+    (tmp_path / "data" / ".run_active").write_text("live")
+    assert guard("Write", code_file, tmp_path)[0] == 2
+    assert guard("Edit", {"file_path": "config/settings.yaml"}, tmp_path)[0] == 2
+    assert guard("Write", {"file_path": str(tmp_path / "data" / ".." / "x.py")}, tmp_path)[0] == 2
+    assert guard("Write", data_file, tmp_path)[0] == 0
+
+
+# ------------------------------------------------------------- stop hook
+def stop(project, active=False, **status):
+    data = project / "data"
+    data.mkdir(exist_ok=True)
+    if status:
+        (data / "run_status.json").write_text(json.dumps(status))
+    if active:
+        (data / ".run_active").write_text("live")
+    return run(STOP, {"stop_hook_active": False, "cwd": str(project)}, project)
+
+
+def test_stop_no_run(tmp_path):
+    assert stop(tmp_path)[0] == 0
+
+
+def test_stop_blocks_active_run(tmp_path):
+    code, err = stop(tmp_path, active=True, mode="live", agent_log_written=True)
+    assert code == 2 and "state_io commit" in err
+
+
+def test_stop_blocks_missing_agent_log(tmp_path):
+    code, err = stop(tmp_path, mode="live", state_pushed=True, agent_log_written=False)
+    assert code == 2 and "Agent Log" in err
+
+
+def test_stop_ok_when_complete_or_reported(tmp_path):
+    assert stop(tmp_path, mode="live", state_pushed=True, agent_log_written=True)[0] == 0
+    assert stop(tmp_path, mode="live", state_pushed=True, agent_log_failed=True)[0] == 0
+    assert stop(tmp_path, mode="dry-run", state_pushed=False)[0] == 0
+
+
+def test_stop_does_not_loop(tmp_path):
+    stop(tmp_path, active=True, mode="live")
+    code, _ = run(STOP, {"stop_hook_active": True}, tmp_path)
+    assert code == 0
+    st = json.loads((tmp_path / "data" / "run_status.json").read_text())
+    assert any("unfinished run" in w for w in st["warnings"])

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m scripts.state_io:*)",
+      "Bash(python3 -m scripts.run_pipeline:*)",
+      "Bash(python3 -m scripts.verify_quotes:*)",
+      "Bash(python3 -m scripts.score:*)",
+      "Bash(python3 -m pytest:*)",
+      "Bash(python -m scripts.state_io:*)",
+      "Bash(python -m scripts.run_pipeline:*)",
+      "Bash(python -m scripts.verify_quotes:*)",
+      "Bash(python -m scripts.score:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Read(./**)",
+      "Write(./data/**)",
+      "Edit(./data/**)",
+      "WebFetch(domain:www.gov.uk)",
+      "WebFetch(domain:assets.publishing.service.gov.uk)",
+      "WebFetch(domain:www.legislation.gov.uk)",
+      "WebFetch(domain:questions-statements.parliament.uk)",
+      "WebFetch(domain:bills.parliament.uk)",
+      "WebFetch(domain:committees.parliament.uk)",
+      "WebFetch(domain:publications.parliament.uk)",
+      "WebFetch(domain:hansard.parliament.uk)",
+      "WebFetch(domain:www.ons.gov.uk)",
+      "Agent(triage)",
+      "Agent(immigration-analyst)",
+      "Agent(job-market-analyst)",
+      "Agent(fact-checker)",
+      "Skill(daily-run)",
+      "Skill(dry-run)",
+      "Skill(notion-sync)",
+      "Skill(score-idea)",
+      "mcp__claude_ai_Notion__notion-search",
+      "mcp__claude_ai_Notion__notion-fetch",
+      "mcp__claude_ai_Notion__notion-get-users",
+      "mcp__claude_ai_Notion__notion-query-data-sources",
+      "mcp__claude_ai_Notion__notion-query-database-view",
+      "mcp__claude_ai_Notion__notion-create-pages",
+      "mcp__claude_ai_Notion__notion-update-page"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git checkout main:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git branch -D:*)",
+      "Bash(rm -rf:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.config/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.netrc)",
+      "Read(~/.git-credentials)",
+      "Read(/root/.ccr/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*|Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_rules.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_run_complete.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
