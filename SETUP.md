@@ -51,10 +51,14 @@ if [ -d advance-academy-social-agents ]; then (cd advance-academy-social-agents 
      to create the databases"*, or
    - follow `docs/notion-setup.md` by hand.
 4. Put the database ids/URLs and the Owner's Notion name into `config/settings.yaml → notion`, commit.
-5. Check the Notion tool names. In that session run `/mcp` (or ask Claude to list its Notion tools).
-   `.claude/settings.json` allows `mcp__claude_ai_Notion__notion-search`, `-fetch`, `-get-users`,
-   `-query-data-sources`, `-query-database-view`, `-create-pages`, `-update-page`. If the prefix or
-   names differ, edit those lines (the safety hook does not depend on exact names).
+5. Check the Notion tool names. `.claude/settings.json` allows `mcp__Notion__notion-search`,
+   `-fetch`, `-get-self`, `-get-users`, `-query-data-sources`, `-create-pages`, `-update-page`
+   (verified 2026-12-10) and denies the delete/move/restore tools. If a future connector version
+   renames them, edit those lines (the safety hook does not depend on exact names).
+
+**One workspace per connection.** The Notion connector reaches only the workspace chosen when you
+clicked Connect. If Claude gets `object_not_found` for a page you can open, ask it to run
+`notion-get-self`: if the workspace is wrong, Disconnect → Connect and pick the right one.
 
 Optional: Slack connector + `delivery.slack.enabled: true` and a channel in `config/settings.yaml`
 (also add an allow rule for the Slack send tool). Not needed for Phase 1.

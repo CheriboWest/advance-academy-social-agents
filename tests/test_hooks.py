@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 GUARD = ROOT / ".claude" / "hooks" / "guard_rules.py"
 STOP = ROOT / ".claude" / "hooks" / "check_run_complete.py"
-NOTION = "mcp__claude_ai_Notion__"
+NOTION = "mcp__Notion__"
 
 
 def run(script, payload, project):
@@ -48,6 +48,45 @@ def test_notion_approval_writes_blocked(tmp_path, tool_input):
 ])
 def test_notion_allowed(tmp_path, tool, tool_input):
     assert guard(NOTION + tool, tool_input, tmp_path)[0] == 0
+
+
+@pytest.mark.parametrize("tool", ["notion-delete-pages", "notion-delete-databases", "notion-move-pages",
+                                  "notion-restore-pages", "notion-restore-version"])
+def test_notion_destructive_tools_blocked(tmp_path, tool):
+    for prefix in (NOTION, "mcp__claude_ai_Notion__"):
+        code, err = guard(prefix + tool, {"page_ids": ["p"]}, tmp_path)
+        assert code == 2 and "never does that" in err
+
+
+@pytest.mark.parametrize("props", [
+    {"date:Approved at:start": "2026-12-10"},
+    {"date:Approved at:start": "2026-12-10", "date:Approved at:is_datetime": 0},
+    {"Approved by": ["user://16e6f557"]},
+])
+def test_notion_mcp_approval_formats_blocked(tmp_path, props):
+    code, _ = guard(NOTION + "notion-update-page",
+                    {"page_id": "p", "command": "update_properties", "properties": props}, tmp_path)
+    assert code == 2
+
+
+def test_notion_planned_date_allowed(tmp_path):
+    props = {"date:Effective date:start": "2027-01-01", "Status": "New"}
+    assert guard(NOTION + "notion-create-pages", {"pages": [{"properties": props}]}, tmp_path)[0] == 0
+
+
+def test_notion_deleting_child_content_blocked(tmp_path):
+    inp = {"page_id": "p", "command": "replace_content", "new_str": "x", "allow_deleting_content": True}
+    assert guard(NOTION + "notion-update-page", inp, tmp_path)[0] == 2
+
+
+def test_notion_archive_flag_blocked(tmp_path):
+    assert guard(NOTION + "notion-update-page", {"page_id": "p", "archived": True}, tmp_path)[0] == 2
+    assert guard(NOTION + "notion-update-page", {"page_id": "p", "in_trash": True}, tmp_path)[0] == 2
+
+
+def test_notion_setup_tools_allowed(tmp_path):
+    assert guard(NOTION + "notion-create-database", {"parent": "p", "title": "Ideas"}, tmp_path)[0] == 0
+    assert guard(NOTION + "notion-create-view", {"database": "d", "name": "Cần duyệt"}, tmp_path)[0] == 0
 
 
 # ------------------------------------------------------------- social media

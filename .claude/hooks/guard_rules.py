@@ -2,7 +2,8 @@
 """PreToolUse guard: enforces the hard rules in code, not only in prompts.
 
 Blocks (exit code 2, reason on stderr -> shown to Claude):
-  1. Any Notion *write* that sets Status = Approved, or fills "Approved by" / "Approved at".
+  1. Any Notion *write* that sets Status = Approved, or fills "Approved by" / "Approved at";
+     any Notion tool that deletes, moves, restores, archives or trashes content.
   2. Any tool from a social-media / publishing server, any "publish/schedule post" style tool,
      and Bash commands that call social-media APIs.
   3. `git push` to main/master, force pushes and branch deletion, always; and any `git push`
@@ -21,6 +22,7 @@ from pathlib import Path
 
 NOTION_RE = re.compile(r"notion", re.I)
 NOTION_READ_RE = re.compile(r"(search|fetch|query|get|list|retrieve|read)", re.I)
+NOTION_DESTRUCTIVE_RE = re.compile(r"(delete|move|restore|trash|archive)", re.I)
 SOCIAL_SERVER_RE = re.compile(
     r"(facebook|instagram|threads|tiktok|youtube|buffer|linkedin|twitter|x_com|manychat|hootsuite|"
     r"meta_graph|metaapi|pinterest|bluesky|mastodon|later_com|sprout)", re.I)
@@ -33,7 +35,8 @@ GIT_PUSH_RE = re.compile(r"\bgit\b(\s+-\S+(\s+\S+)?)*\s+push\b(?P<args>[^;&|\n]*
 PROTECTED_PUSH_RE = re.compile(
     r"(\s|:|/)(main|master)\b|\s(-f|--force|--force-with-lease|--mirror|--delete|-d)\b|\s\+\S")
 APPROVED_TEXT_RE = re.compile(r"\bstatus\b[\"'\s:=]{1,8}approved\b", re.I)
-APPROVAL_FIELD_RE = re.compile(r"^approved[ _-]?(by|at)$", re.I)
+# Notion MCP writes dates as "date:<Property>:start" / ":end" / ":is_datetime"
+APPROVAL_FIELD_RE = re.compile(r"^(date:)?approved[ _-]?(by|at)(:[a-z_]+)?$", re.I)
 
 
 def block(reason: str) -> None:
@@ -74,7 +77,16 @@ def _is_approved(value) -> bool:
 
 
 def check_notion(tool: str, tool_input) -> None:
-    if NOTION_READ_RE.search(tool.split("__")[-1]):
+    action = tool.split("__")[-1]
+    if NOTION_DESTRUCTIVE_RE.search(action):
+        block(f"'{action}' would delete, move or restore Notion content; the agent never does that. "
+              "Ask a human to do it in Notion.")
+    if isinstance(tool_input, dict) and tool_input.get("allow_deleting_content") is True:
+        block("this Notion edit would delete child pages or databases; ask a human to do it in Notion.")
+    for k, v in _walk(tool_input):
+        if isinstance(k, str) and k.lower() in ("archived", "in_trash", "is_archived") and v is True:
+            block("archiving/trashing Notion pages is not allowed; ask a human to do it in Notion.")
+    if NOTION_READ_RE.search(action):
         return  # reads may filter on Status = Approved
     for k, v in _walk(tool_input):
         if isinstance(k, str) and k.strip().lower() == "status" and _is_approved(v):

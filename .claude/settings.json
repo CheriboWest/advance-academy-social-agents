@@ -35,13 +35,13 @@
       "Skill(dry-run)",
       "Skill(notion-sync)",
       "Skill(score-idea)",
-      "mcp__claude_ai_Notion__notion-search",
-      "mcp__claude_ai_Notion__notion-fetch",
-      "mcp__claude_ai_Notion__notion-get-users",
-      "mcp__claude_ai_Notion__notion-query-data-sources",
-      "mcp__claude_ai_Notion__notion-query-database-view",
-      "mcp__claude_ai_Notion__notion-create-pages",
-      "mcp__claude_ai_Notion__notion-update-page"
+      "mcp__Notion__notion-search",
+      "mcp__Notion__notion-fetch",
+      "mcp__Notion__notion-get-self",
+      "mcp__Notion__notion-get-users",
+      "mcp__Notion__notion-query-data-sources",
+      "mcp__Notion__notion-create-pages",
+      "mcp__Notion__notion-update-page"
     ],
     "deny": [
       "Bash(git push origin main:*)",
@@ -61,7 +61,14 @@
       "Read(~/.aws/**)",
       "Read(~/.netrc)",
       "Read(~/.git-credentials)",
-      "Read(/root/.ccr/**)"
+      "Read(/root/.ccr/**)",
+      "mcp__Notion__notion-delete-pages",
+      "mcp__Notion__notion-delete-databases",
+      "mcp__Notion__notion-move-pages",
+      "mcp__Notion__notion-restore-pages",
+      "mcp__Notion__notion-restore-version",
+      "mcp__Notion__notion-duplicate-page",
+      "mcp__Notion__notion-update-data-source"
     ]
   },
   "hooks": {

@@ -34,6 +34,7 @@ Create **Content AI Agent** in the boss's workspace. Share it with the Claude No
 | Planned publish date | Date | |
 | Created by agent run | Text | |
 | Item ID | Text | |
+| Created | Created time | |
 
 Views:
 - **Cần duyệt** (table): filter Status is New; sort Requires owner approval ↓, Priority (manual order Critical→Low), Score ↓. Show Title, Category, Priority, Score, Verification status, Effective date, Status.
@@ -63,7 +64,7 @@ View **Agent Log** (table): sort Run date ↓.
 ## 4. Database "Link Inbox"
 | Property | Type |
 |---|---|
-| URL | Title |
+| Link | Title |
 | Note | Text |
 | Added by | Created by |
 | Processed | Checkbox |
