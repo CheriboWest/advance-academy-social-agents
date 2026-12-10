@@ -1,32 +1,37 @@
 """Build the exact Google Sheets writes for the review desk, so Claude only relays them.
 
-The spreadsheet (see .claude/skills/sheets-sync/SKILL.md) has these agent-facing tabs:
-  Ideas       one row per idea. Columns A..X are written by the agent, Y..Z only when the row is
-              created (Requires owner approval, Status = New), AA..AC belong to humans.
-  Agent Log   one row per run.
-  Link Inbox  links pasted by humans; the agent only sets Processed / Processed in run.
+The review desk is ONE tab ("Content AI Agent" by default, `config/settings.yaml → sheets.tab`) in
+the team's spreadsheet. The agent never reads or writes any other tab (hook-enforced).
+Columns (IDEAS_COLUMNS): A..X written by the agent, Y..Z only when a row is created
+(Requires owner approval, Status = New), AA..AC belong to humans.
 
-Claude reads the sheet with the connector, saves the raw `values` arrays under data/, runs one of
-the commands below, and passes every op in the output file to the connector's update_values tool
-(value input option RAW). Nothing here touches the network.
+Manual links: a person adds a row with Item ID (A) empty, the URL in Sources (U) and an optional
+note in Title (D). The run analyses the link and fills in that same row.
 
-    python -m scripts.sheets_rows ideas       data/sheet_ids.json      -> data/sheets_ops.json
-    python -m scripts.sheets_rows inbox       data/sheet_inbox.json    -> data/raw/manual_inbox.json
-    python -m scripts.sheets_rows inbox-mark  data/sheet_inbox.json    -> data/sheets_inbox_ops.json
-    python -m scripts.sheets_rows review      data/sheet_review.json   -> stdout (counts for the brief)
-    python -m scripts.sheets_rows agent-log   data/sheet_log_ids.json  -> data/sheets_log_ops.json
-    python -m scripts.sheets_rows setup                                -> stdout (headers, formulas)
+Claude reads the tab with the connector, saves the raw `values` under data/, runs a command, and
+passes every op in the output file to the connector's update_values tool as-is.
+Nothing here touches the network.
+
+    python -m scripts.sheets_rows inbox   data/sheet_rows.json   -> data/raw/manual_inbox.json
+    python -m scripts.sheets_rows ideas   data/sheet_rows.json   -> data/sheets_ops.json
+    python -m scripts.sheets_rows review  data/sheet_review.json -> stdout (counts for the brief)
+    python -m scripts.sheets_rows setup                          -> stdout (header, validation, views)
+
+data/sheet_rows.json = {"ids": <values of '<tab>'!A1:D>, "sources": <values of '<tab>'!U1:U>}
+data/sheet_review.json = {"left": <values of '<tab>'!A2:F>, "right": <values of '<tab>'!Y2:AB>}
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 from . import common
 from .common import iso, parse_dt, read_json, utc_now, write_json
+from .models import canonical_url
 
 # ---------------------------------------------------------------- layout (single source of truth)
 IDEAS_COLUMNS = [
@@ -43,9 +48,6 @@ IDEAS_COLUMNS = [
     # human-only (AA..AC)
     "Approved by", "Approved at", "Planned publish date",
 ]
-AGENT_LOG_COLUMNS = ["Run ID", "Run date", "Mode", "Status", "Items fetched", "Items new",
-                     "Items analysed", "Items written", "Failed sources", "Errors", "Duration (s)", "Brief"]
-LINK_INBOX_COLUMNS = ["Link", "Note", "Added by", "Processed", "Processed in run"]
 
 STATUS_OPTIONS = ["New", "Later", "Rejected", "Approved"]
 APPROVED_BY_OPTIONS = ["Vi", "Admin"]
@@ -53,7 +55,7 @@ PLATFORM_OPTIONS = ["FB Personal (VI)", "FB Page (VI)", "FB Group (VI)", "Instag
                     "Threads (VI)", "TikTok (EN)", "TikTok (VI)", "YouTube Shorts (EN)"]
 
 MAX_CELL = 45_000          # Google Sheets hard limit is 50,000 characters per cell
-BRIEF_CELL = 5_000
+DEFAULT_TAB = "Content AI Agent"
 
 
 def col_letter(index: int) -> str:
@@ -80,20 +82,26 @@ FIRST_HUMAN_COL = col_letter(IDX["Approved by"])                   # AA
 LAST_COL = col_letter(len(IDEAS_COLUMNS) - 1)                      # AC
 
 
-def tabs() -> dict:
-    cfg = (common.load_settings().get("sheets") or {}).get("tabs") or {}
-    return {"ideas": cfg.get("ideas", "Ideas"), "agent_log": cfg.get("agent_log", "Agent Log"),
-            "link_inbox": cfg.get("link_inbox", "Link Inbox"), "review": cfg.get("review", "Cần duyệt"),
-            "today": cfg.get("today", "Today")}
+def tab() -> str:
+    return (common.load_settings().get("sheets") or {}).get("tab") or DEFAULT_TAB
 
 
-def a1(tab: str, rng: str) -> str:
-    return f"'{tab}'!{rng}" if not tab.replace("_", "").isalnum() else f"{tab}!{rng}"
+def a1(rng: str, tab_name: str | None = None) -> str:
+    t = (tab_name or tab()).replace("'", "''")
+    return f"'{t}'!{rng}"
 
 
 # ---------------------------------------------------------------- cell helpers
+# The connector's update_values parses input like typing in the UI (no RAW mode): "=..." becomes a
+# formula, "2026-12-10" a date, "1234e5" a number. Such text is sent with a leading apostrophe,
+# which Sheets stores as a text marker (not shown, not returned by get_values).
+_PARSED_RE = re.compile(
+    r"^\s*([-+=@]|[-+]?(\d[\d,]*\.?\d*|\.\d+)([eE][-+]?\d+)?%?\s*$|\d{1,4}[-/.]\d{1,2}([-/.]\d{1,4})?"
+    r"|(true|false)\s*$|\$)", re.I)
+
+
 def cell(value):
-    """Plain cell value. Text never starts with = + @ (no formula injection from scraped titles)."""
+    """Cell value that Sheets stores exactly as given: no formulas, no silent number/date conversion."""
     if value is None:
         return ""
     if isinstance(value, bool) or isinstance(value, (int, float)):
@@ -103,10 +111,10 @@ def cell(value):
     if isinstance(value, dict):
         value = json.dumps(value, ensure_ascii=False)
     s = str(value).strip()
-    if s[:1] in ("=", "+", "@"):
-        s = " " + s
     if len(s) > MAX_CELL:
         s = s[: MAX_CELL - 20] + " …[truncated]"
+    if _PARSED_RE.match(s) or s.startswith("'"):
+        s = "'" + s
     return s
 
 
@@ -122,6 +130,37 @@ def _load_values(path: Path | str | None) -> list[list]:
 
 def _truthy(v) -> bool:
     return v is True or str(v).strip().upper() in ("TRUE", "YES", "1", "X", "✓")
+
+
+def _load_values(path: Path | str | None) -> list[list]:
+    """Accept the connector's raw answer: a 2-D list, or an object with a `values` key."""
+    if path is None:
+        return []
+    return _as_rows(read_json(Path(path), []) or [])
+
+
+def _as_rows(data) -> list[list]:
+    if isinstance(data, dict):
+        data = data.get("values") or []
+    return [row if isinstance(row, list) else [row] for row in data or []]
+
+
+def _load_sheet_rows(path: Path | str | None) -> tuple[list[list], list[list]]:
+    """{"ids": A1:D values, "sources": U1:U values} (a bare list is treated as `ids`)."""
+    if path is None:
+        return [], []
+    data = read_json(Path(path), {}) or {}
+    if isinstance(data, list):
+        return _as_rows(data), []
+    return _as_rows(data.get("ids")), _as_rows(data.get("sources"))
+
+
+def _truthy(v) -> bool:
+    return v is True or str(v).strip().upper() in ("TRUE", "YES", "1", "X", "✓")
+
+
+def _get(rows: list[list], i: int, j: int = 0) -> str:
+    return str(rows[i][j]).strip() if i < len(rows) and j < len(rows[i]) else ""
 
 
 # ---------------------------------------------------------------- ideas
@@ -186,18 +225,39 @@ def idea_agent_values(a: dict) -> list:
     return [cell(v) for v in vals]
 
 
-def ideas_ops(scored: list[dict], existing: list[list], run_id: str, now: str) -> dict:
-    """existing = values of Ideas!A:A (header included). Returns update + create ops."""
-    t = tabs()["ideas"]
-    row_of = {}
-    for i, row in enumerate(existing):
-        if i == 0 or not row:
+def parse_inbox(ids: list[list], sources: list[list]) -> list[dict]:
+    """Rows with Item ID empty and a URL in Sources: links a person wants analysed."""
+    out = []
+    for i in range(1, max(len(ids), len(sources))):
+        if _get(ids, i, 0):
             continue
-        iid = str(row[0]).strip()
+        url = _get(sources, i, 0).split()[0] if _get(sources, i, 0) else ""
+        if url.lower().startswith(("http://", "https://")):
+            out.append({"url": url, "note": _get(ids, i, 3), "inbox_row": i + 1})
+    return out
+
+
+def _free_inbox_row(item: dict, ids: list[list], sources: list[list]) -> int | None:
+    """The row a manual link came from, if it still has no Item ID and the same URL."""
+    r = (item.get("extra") or {}).get("inbox_row")
+    if not r:
+        return None
+    i = int(r) - 1
+    url = _get(sources, i, 0).split()[0] if _get(sources, i, 0) else ""
+    same = bool(url) and canonical_url(url) == canonical_url(item.get("url") or "")
+    return int(r) if i >= 1 and not _get(ids, i, 0) and same else None
+
+
+def ideas_ops(scored: list[dict], ids: list[list], sources: list[list], run_id: str, now: str,
+              dropped: list[dict] | None = None) -> dict:
+    """Upsert every scored idea; fill rows of manual links (analysed or dropped) in place."""
+    row_of = {}
+    for i, row in enumerate(ids):
+        iid = str(row[0]).strip() if i and row else ""
         if iid and iid not in row_of:
             row_of[iid] = i + 1
-    next_row = max(len(existing), 1) + 1
-    updates, create_rows, ids_update, ids_create, seen = [], [], [], [], set()
+    next_row = max(len(ids), len(sources), 1) + 1
+    ops, ids_update, ids_create, appended, seen, used = [], [], [], [], set(), set()
     for a in scored:
         iid = a.get("id")
         if not iid or iid in seen:
@@ -206,71 +266,65 @@ def ideas_ops(scored: list[dict], existing: list[list], run_id: str, now: str) -
         vals = idea_agent_values(a)
         if iid in row_of:
             r = row_of[iid]
-            updates.append({"range": a1(t, f"{FIRST_UPDATE_COL}{r}:{LAST_AGENT_COL}{r}"),
-                            "values": [vals], "ids": [iid]})
+            ops.append({"range": a1(f"{FIRST_UPDATE_COL}{r}:{LAST_AGENT_COL}{r}"), "values": [vals], "ids": [iid]})
             ids_update.append(iid)
+            continue
+        item = a.get("item") or {}
+        requires_owner = (a.get("category") or item.get("category")) == "Immigration"
+        row = [cell(iid), cell(run_id), cell(now), *vals, requires_owner, "New"]
+        r = _free_inbox_row(item, ids, sources)
+        if r and r not in used:
+            used.add(r)
+            ops.append({"range": a1(f"A{r}:{LAST_CREATE_COL}{r}"), "values": [row], "ids": [iid]})
         else:
-            requires_owner = (a.get("category") or (a.get("item") or {}).get("category")) == "Immigration"
-            create_rows.append([iid, run_id, now, *vals, requires_owner, "New"])
-            ids_create.append(iid)
-    ops = list(updates)
-    if create_rows:
-        end = next_row + len(create_rows) - 1
-        ops.append({"range": a1(t, f"A{next_row}:{LAST_CREATE_COL}{end}"), "values": create_rows,
-                    "ids": ids_create})
-    return {"tab": t, "value_input_option": "RAW", "ops": ops,
-            "summary": {"update": len(ids_update), "create": len(ids_create),
-                        "first_new_row": next_row if create_rows else None}}
+            appended.append((iid, row))
+        ids_create.append(iid)
+    if appended:
+        end = next_row + len(appended) - 1
+        ops.append({"range": a1(f"A{next_row}:{LAST_CREATE_COL}{end}"), "values": [r for _, r in appended],
+                    "ids": [i for i, _ in appended]})
+    n_dropped = 0
+    for d in dropped or []:
+        item, reason = d.get("item") or {}, d.get("reason") or "not relevant"
+        r = _free_inbox_row(item, ids, sources)
+        if not r or r in used or item.get("id") in row_of:
+            continue
+        used.add(r)
+        n_dropped += 1
+        ops.append({"range": a1(f"A{r}:D{r}"), "ids": [item["id"]],
+                    "values": [[cell(item["id"]), cell(run_id), cell(now),
+                                cell(f"[Not analysed – dropped by triage: {reason}] {item.get('title', '')}")]]})
+    return {"tab": tab(), "ops": ops,
+            "summary": {"update": len(ids_update), "create": len(ids_create), "dropped_links": n_dropped,
+                        "first_new_row": next_row if appended else None}}
 
 
-# ---------------------------------------------------------------- link inbox
-def parse_inbox(values: list[list]) -> list[dict]:
-    """values = Link Inbox!A:E including header. Unprocessed rows with a link."""
+def dropped_manual(data_dir: Path) -> list[dict]:
+    """Triage-dropped items that came from a manual link row."""
+    items = {i["id"]: i for i in read_json(data_dir / "new_items.json", []) or []}
     out = []
-    for i, row in enumerate(values):
-        if i == 0:
-            continue
-        row = list(row) + [""] * (len(LINK_INBOX_COLUMNS) - len(row))
-        url = str(row[0]).strip()
-        if not url.lower().startswith(("http://", "https://")) or _truthy(row[3]):
-            continue
-        out.append({"url": url, "note": str(row[1]).strip(), "inbox_row": i + 1})
+    for e in (read_json(data_dir / "triage.json", {}) or {}).get("drop", []):
+        iid, reason = (e.get("id"), e.get("reason")) if isinstance(e, dict) else (e, "")
+        it = items.get(iid)
+        if it and (it.get("extra") or {}).get("inbox_row"):
+            out.append({"item": it, "reason": reason})
     return out
-
-
-def inbox_mark_ops(values: list[list], run_id: str, data_dir: Path) -> dict:
-    """Processed = TRUE for inbox rows whose item was dropped by triage or written to Ideas."""
-    t = tabs()["link_inbox"]
-    done = set()
-    triage = read_json(data_dir / "triage.json", {}) or {}
-    for e in triage.get("drop", []):
-        done.add(e["id"] if isinstance(e, dict) else e)
-    done |= set((read_json(data_dir / "ideas_written.json", {}) or {}).get("written", []))
-    rows = set()
-    for it in read_json(data_dir / "new_items.json", []) or []:
-        r = (it.get("extra") or {}).get("inbox_row")
-        if r and it.get("id") in done:
-            rows.add(int(r))
-    d, e = col_letter(3), col_letter(4)
-    ops = [{"range": a1(t, f"{d}{r}:{e}{r}"), "values": [[True, run_id]]} for r in sorted(rows)]
-    return {"tab": t, "value_input_option": "RAW", "ops": ops, "summary": {"rows": sorted(rows)}}
 
 
 # ---------------------------------------------------------------- review counts
 def review(left: list[list], right: list[list], today: date, owner_names: list[str],
            stale_days: int = 3) -> dict:
-    """left = Ideas!A2:F rows, right = Ideas!Y2:AB rows (same row order)."""
+    """left = A2:F rows, right = Y2:AB rows (same row order)."""
     owners = {n.strip().lower() for n in owner_names if n}
     awaiting, stale, non_owner = 0, [], []
     for i, row in enumerate(left):
         row = list(row) + [""] * 6
-        r = list(right[i]) if i < len(right) else []
-        r += [""] * 4
+        r = (list(right[i]) if i < len(right) else []) + [""] * 4
         iid, created, title, category = row[0], row[2], row[3], row[4]
         status, approved_by = str(r[1]).strip(), str(r[2]).strip()
-        if not iid:
+        if not iid or not status:
             continue
-        if status in ("", "New"):
+        if status == "New":
             awaiting += 1
             dt = parse_dt(str(created)) if created else None
             if dt and (today - dt.date()).days > stale_days:
@@ -281,84 +335,31 @@ def review(left: list[list], right: list[list], today: date, owner_names: list[s
             "immigration_approved_by_non_owner": non_owner}
 
 
-# ---------------------------------------------------------------- agent log
-def agent_log_ops(existing: list[list], data_dir: Path, now: datetime) -> dict:
-    t = tabs()["agent_log"]
-    status = read_json(data_dir / "run_status.json", {}) or {}
-    report = read_json(data_dir / "run_report.json", {}) or {}
-    scored = read_json(data_dir / "scored.json", []) or []
-    written = (read_json(data_dir / "ideas_written.json", {}) or {}).get("written", [])
-    counts = report.get("counts") or {}
-    failed = report.get("failed_sources") or []
-    failed_ids = [f.get("source", f.get("id")) if isinstance(f, dict) else f for f in failed]
-    errors = list(status.get("notes") or []) + list(status.get("warnings") or [])
-    if status.get("failed"):
-        run_state = "Failed"
-    elif failed_ids or len(written) < len(scored):
-        run_state = "Partial"
-    else:
-        run_state = "Success"
-    started = parse_dt(status.get("started_at", "")) if status.get("started_at") else None
-    duration = round((now - started).total_seconds()) if started else ""
-    brief_path = data_dir / "brief.md"
-    brief = brief_path.read_text(encoding="utf-8") if brief_path.exists() else ""
-    if len(brief) > BRIEF_CELL:
-        brief = brief[: BRIEF_CELL - 20] + " …[truncated]"
-    run_id = status.get("run_id", "")
-    row = [cell(v) for v in [run_id, iso(now)[:10], status.get("mode", ""), run_state,
-                             counts.get("fetched"), counts.get("new"), len(scored), len(written),
-                             ", ".join(str(x) for x in failed_ids), "\n".join(errors), duration, brief]]
-    r = None
-    for i, existing_row in enumerate(existing):
-        if i and existing_row and str(existing_row[0]).strip() == run_id:
-            r = i + 1
-            break
-    if r is None:
-        r = max(len(existing), 1) + 1
-    last = col_letter(len(AGENT_LOG_COLUMNS) - 1)
-    return {"tab": t, "value_input_option": "RAW",
-            "ops": [{"range": a1(t, f"A{r}:{last}{r}"), "values": [row]}],
-            "summary": {"row": r, "status": run_state}}
-
-
 # ---------------------------------------------------------------- setup spec
 def setup_spec() -> dict:
-    t = tabs()
-    ideas = t["ideas"]
-    view_cols = ["Item ID", "Created in run", "Created at", "Title", "Category", "Priority", "Score",
-                 "Summary (VI)", "Effective date", "Sources", "Verification status",
-                 "Requires owner approval", "Status"]
-    refs = []
-    for name in view_cols:
-        c = col_letter(IDX[name])
-        refs.append(f"{ideas}!{c}2:{c}")
-    arr = "{" + ", ".join(refs) + "}"
-    status_c, req_c = col_letter(IDX["Status"]), col_letter(IDX["Requires owner approval"])
-    score_pos, req_pos = view_cols.index("Score") + 1, view_cols.index("Requires owner approval") + 1
+    t = tab()
+    c = {name: col_letter(i) for name, i in IDX.items()}
     return {
-        "headers": {
-            ideas: IDEAS_COLUMNS, t["agent_log"]: AGENT_LOG_COLUMNS, t["link_inbox"]: LINK_INBOX_COLUMNS,
-            t["review"]: view_cols, t["today"]: view_cols,
-        },
-        "formulas": {
-            a1(t["review"], "A2"): f'=IFERROR(SORT(FILTER({arr}, {ideas}!{status_c}2:{status_c}="New", '
-                                 f'{ideas}!A2:A<>""), {req_pos}, FALSE, {score_pos}, FALSE), "")',
-            a1(t["today"], "A2"): f'=IFERROR(SORT(FILTER({arr}, LEFT({ideas}!B2:B, 10)=TEXT(TODAY(), '
-                                f'"yyyy-mm-dd")), {score_pos}, FALSE), "")',
-        },
-        "dropdowns": {
-            f"{ideas}!{status_c}2:{status_c}": STATUS_OPTIONS,
-            f"{ideas}!{col_letter(IDX['Approved by'])}2:{col_letter(IDX['Approved by'])}": APPROVED_BY_OPTIONS,
-        },
-        "checkboxes": [f"{ideas}!{req_c}2:{req_c}", f"{t['link_inbox']}!D2:D"],
-        "dates": [f"{ideas}!{col_letter(IDX['Approved at'])}2:{col_letter(IDX['Approved at'])}",
-                  f"{ideas}!{LAST_COL}2:{LAST_COL}"],
-        "human_columns": f"{ideas}!{FIRST_HUMAN_COL}:{LAST_COL} (+ {req_c}:{status_c} after creation)",
-        "agent_columns": f"{ideas}!A:{LAST_AGENT_COL}",
+        "tab": t,
+        "header": {"range": a1(f"A1:{LAST_COL}1"), "values": [IDEAS_COLUMNS]},
+        "dropdowns": {a1(f"{c['Status']}2:{c['Status']}"): STATUS_OPTIONS,
+                      a1(f"{c['Approved by']}2:{c['Approved by']}"): APPROVED_BY_OPTIONS},
+        "checkboxes": [a1(f"{c['Requires owner approval']}2:{c['Requires owner approval']}")],
+        "dates": [a1(f"{c['Approved at']}2:{c['Approved at']}"),
+                  a1(f"{c['Planned publish date']}2:{c['Planned publish date']}")],
+        "filter_views": [
+            {"title": "Cần duyệt", "criteria": {c["Status"]: "equals New"},
+             "sort": [f"{c['Requires owner approval']} desc", f"{c['Score']} desc"]},
+            {"title": "Today", "criteria": {c["Created in run"]:
+                                            'custom formula =LEFT($B2,10)=TEXT(TODAY(),"yyyy-mm-dd")'},
+             "sort": [f"{c['Score']} desc"]},
+        ],
         "status_colours": {"New": "light grey", "Later": "light yellow", "Rejected": "light red",
                            "Approved": "light green"},
         "freeze_rows": 1,
-        "note": "Formulas use ',' separators; if the spreadsheet locale needs ';', swap them.",
+        "agent_columns": f"A:{LAST_AGENT_COL} (+ {c['Requires owner approval']}:{c['Status']} on create)",
+        "human_columns": f"{FIRST_HUMAN_COL}:{LAST_COL}",
+        "manual_links": "Item ID empty, URL in Sources (U), optional note in Title (D)",
     }
 
 
@@ -370,40 +371,32 @@ def _run_id(dd: Path) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="sheets_rows")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("ideas", "inbox", "inbox-mark", "agent-log"):
+    for name in ("ideas", "inbox"):
         p = sub.add_parser(name)
-        p.add_argument("values", nargs="?", help="JSON file with the connector's values for the tab")
+        p.add_argument("values", nargs="?", help='JSON {"ids": A1:D values, "sources": U1:U values}')
     r = sub.add_parser("review")
-    r.add_argument("values", help='JSON file {"left": Ideas!A2:F values, "right": Ideas!Y2:AB values}')
+    r.add_argument("values", help='JSON {"left": A2:F values, "right": Y2:AB values}')
     sub.add_parser("setup")
     args = ap.parse_args(argv)
     dd = common.DATA_DIR
     now = utc_now()
 
     if args.cmd == "ideas":
+        ids, sources = _load_sheet_rows(args.values)
         scored = read_json(dd / "scored.json", []) or []
-        out = ideas_ops(scored, _load_values(args.values), _run_id(dd), iso(now))
+        out = ideas_ops(scored, ids, sources, _run_id(dd), iso(now), dropped_manual(dd))
         write_json(dd / "sheets_ops.json", out)
         print(json.dumps({"file": "data/sheets_ops.json", **out["summary"], "ops": len(out["ops"])}))
     elif args.cmd == "inbox":
-        rows = parse_inbox(_load_values(args.values))
+        rows = parse_inbox(*_load_sheet_rows(args.values))
         write_json(dd / "raw" / "manual_inbox.json", rows)
         print(json.dumps({"file": "data/raw/manual_inbox.json", "links": len(rows)}))
-    elif args.cmd == "inbox-mark":
-        out = inbox_mark_ops(_load_values(args.values), _run_id(dd), dd)
-        write_json(dd / "sheets_inbox_ops.json", out)
-        print(json.dumps({"file": "data/sheets_inbox_ops.json", **out["summary"]}))
-    elif args.cmd == "agent-log":
-        out = agent_log_ops(_load_values(args.values), dd, now)
-        write_json(dd / "sheets_log_ops.json", out)
-        print(json.dumps({"file": "data/sheets_log_ops.json", **out["summary"]}))
     elif args.cmd == "review":
         data = read_json(Path(args.values), {}) or {}
-        sheets_cfg = common.load_settings().get("sheets") or {}
-        owners = [sheets_cfg.get("owner_name", ""), *(sheets_cfg.get("owner_aliases") or [])]
-        out = review(data.get("left") or [], data.get("right") or [],
-                     now.astimezone(timezone.utc).date(), owners,
-                     int(sheets_cfg.get("stale_review_days", 3)))
+        cfg = common.load_settings().get("sheets") or {}
+        owners = [cfg.get("owner_name", ""), *(cfg.get("owner_aliases") or [])]
+        out = review(_as_rows(data.get("left")), _as_rows(data.get("right")),
+                     now.astimezone(timezone.utc).date(), owners, int(cfg.get("stale_review_days", 3)))
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         print(json.dumps(setup_spec(), ensure_ascii=False, indent=2))

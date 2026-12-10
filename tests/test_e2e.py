@@ -48,9 +48,10 @@ def test_full_run_then_rerun(env, monkeypatch):
     assert brief["items"][0]["verification_status"] == "Verified"
     write_json(env.data / "ideas_written.json", {"written": kept})       # Sheets step
     state_io.main(["mark", "ideas_written"])
-    state_io.main(["mark", "agent_log_written"])
     res = state_io.commit()
     assert res["pushed_to"] == "state"
+    log = (env.state / "run_log.jsonl").read_text().splitlines()
+    assert len(log) == 1 and '"status": "Success"' in log[0]
 
     # Second run the same day: nothing is new any more (all processed), sponsor register unchanged.
     st2 = state_io.pull()

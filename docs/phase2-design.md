@@ -4,7 +4,7 @@ Goal: Approved idea → multi-platform content package → Content Calendar → 
 Phase 3 (Buffer, video-assembly agent, Manychat) is out of scope.
 
 ## Flow (added to the daily run, after Phase 1 step 8)
-1. `sheets-sync`: read Ideas rows with `Status = Approved` that have no Content Calendar row yet.
+1. `sheets-sync`: read idea rows with `Status = Approved` that have no Content Calendar row yet.
 2. For each (cap per run), launch `content-writer` in parallel.
 3. Library check: compare the draft against the Library (past published content) — title +
    key-claim similarity; a near-duplicate is flagged, not dropped.
@@ -23,11 +23,11 @@ Still never publishes or schedules posts; guard hook unchanged.
   - hashtags per platform, source line, "Not legal advice" line for immigration
 - New skill `brand-voice` (tone per platform, banned claims, CTA library) preloaded into it.
 
-## Tab "Content Calendar" (schema only; new tab in the review sheet)
+## "Content Calendar" (schema only; needs a decision: a second agent tab, or columns in the same tab)
 | Column | Type | Notes |
 |---|---|---|
 | Title | Title | |
-| Idea | Text | Item ID of the Ideas row (+ HYPERLINK to it) |
+| Idea | Text | Item ID of the idea row (+ HYPERLINK to it) |
 | Platform | Dropdown | FB Personal (VI), FB Page (VI), FB Group (VI), Instagram (EN), Threads (VI), TikTok (EN), TikTok (VI), YouTube Shorts (EN) |
 | Language | Dropdown | EN, VI |
 | Format | Dropdown | Reel, Carousel, Post, Story, Short |

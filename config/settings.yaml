@@ -46,16 +46,14 @@ official_domains:
   - hansard.parliament.uk
   - www.ons.gov.uk
 
-# Review desk: Google Sheets (see .claude/skills/sheets-sync/SKILL.md, docs/sheets-setup.md)
+# Review desk: ONE tab in the team's Google Sheet (see .claude/skills/sheets-sync/SKILL.md).
+# The agent never reads or writes any other tab or file; .claude/hooks/guard_rules.py reads
+# spreadsheet_id / tab / sheet_id from here and blocks everything else.
 sheets:
-  spreadsheet_url: ""       # https://docs.google.com/spreadsheets/d/<id>/edit  (fill in after creating it)
-  spreadsheet_id: ""        # the <id> part of the URL
-  tabs:
-    ideas: Ideas            # column layout is fixed in scripts/sheets_rows.py (hook relies on it)
-    agent_log: Agent Log
-    link_inbox: Link Inbox
-    review: Cần duyệt
-    today: Today
+  spreadsheet_url: "https://docs.google.com/spreadsheets/d/1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys/edit"
+  spreadsheet_id: "1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys"   # "Tool tracking table (Official)"
+  tab: "Content AI Agent"   # column layout fixed in scripts/sheets_rows.py
+  sheet_id: null            # numeric id of that tab (filled in after it is created)
   owner_name: "Vi Dao Nguyen Tuong"   # the Owner; only they approve Immigration ideas
   owner_aliases: ["Vi"]               # values of the "Approved by" dropdown that mean the Owner
   stale_review_days: 3

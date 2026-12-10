@@ -2,10 +2,11 @@
 """PreToolUse guard: enforces the hard rules in code, not only in prompts.
 
 Blocks (exit code 2, reason on stderr -> shown to Claude):
-  1. Review desk (Google Sheets): any write of the value "Approved"; any write to the human-only
-     columns of the Ideas tab (Approved by / Approved at / Planned publish date), or to
-     Requires owner approval / Status except creating a row with Status = New; any delete/clear;
-     any structural change (formulas, dimensions, batch requests) while a run is active.
+  1. Review desk (Google Sheets, ONE tab of the team's file, from config/settings.yaml → sheets):
+     any call on another spreadsheet, or reading/writing any other tab; any write of the value
+     "Approved"; any write to the human-only columns (Approved by / Approved at / Planned publish
+     date), or to Requires owner approval / Status except creating a row with Status = New; any
+     delete/clear/copy; any structural change (formulas, dimensions, batch requests) during a run.
      Notion (kept in case the desk moves back): writes setting Status = Approved or filling
      Approved by / at; tools that delete, move, restore, archive or trash content.
   2. Any tool from a social-media / publishing server, any "publish/schedule post" style tool,
@@ -27,10 +28,10 @@ from pathlib import Path
 NOTION_RE = re.compile(r"notion", re.I)
 SHEETS_RE = re.compile(r"sheet|spreadsheet", re.I)
 SHEETS_READ_RE = re.compile(r"^(get|read|list|search|batch_?get|find)", re.I)
-SHEETS_DESTRUCTIVE_RE = re.compile(r"(delete|clear|remove|trash|cut)", re.I)
+SHEETS_DESTRUCTIVE_RE = re.compile(r"(delete|clear|remove|trash|cut|copy|duplicate)", re.I)
 SHEETS_VALUES_RE = re.compile(r"(update|append|write|batch_?update)_?values?$", re.I)
-# Must match scripts/sheets_rows.py (tests/test_hooks.py checks it).
-IDEAS_TAB = "Ideas"
+# Must match scripts/sheets_rows.py (tests/test_hooks.py checks it). Tab, spreadsheet and sheet ids
+# come from config/settings.yaml → sheets (read with a regex: stdlib only).
 IDEAS_STATUS_COL = 25        # Z; Y (24) = Requires owner approval
 IDEAS_FIRST_GUARDED_COL = 24  # Y..Z writable only when creating a row with Status = New
 IDEAS_LAST_COL = 28          # AC; AA..AC are human-only
@@ -160,62 +161,134 @@ def _range_dicts(value):
             yield from _range_dicts(v)
 
 
-def _check_ideas_range(rng: str, values, fallback_values) -> None:
+def sheets_config(project: Path) -> dict:
+    """spreadsheet_id / tab / sheet_id from the `sheets:` block of config/settings.yaml."""
+    cfg = {"spreadsheet_id": "", "tab": "", "sheet_id": None}
+    try:
+        text = (project / "config" / "settings.yaml").read_text(encoding="utf-8")
+    except OSError:
+        return cfg
+    m = re.search(r"(?ms)^sheets:\s*\n((?:[ \t]+.*\n?|\s*\n)*)", text)
+    block_text = m.group(1) if m else ""
+    for key in cfg:
+        km = re.search(rf"(?m)^[ \t]+{key}:[ \t]*(?:\"([^\"]*)\"|'([^']*)'|([^#\n]*))", block_text)
+        if km:
+            val = next((g for g in km.groups() if g is not None), "").strip()
+            cfg[key] = val
+    sid = str(cfg["sheet_id"] or "").strip()
+    cfg["sheet_id"] = int(sid) if sid.lstrip("-").isdigit() else None
+    return cfg
+
+
+def _a1_parts(rng: str, tab: str):
+    """(sheet, c1, c2, r1, r2) or None when not A1. A range without a tab name gets sheet None."""
     rng = rng.strip().replace("$", "")
+    if "!" not in rng and rng.strip("'").replace("''", "'") == tab:
+        return tab, 0, IDEAS_LAST_COL, None, None
     m = A1_RE.match(rng)
     if not m:
-        if "!" not in rng and rng.strip("'").lower() == IDEAS_TAB.lower():
-            block("writing the whole Ideas tab would touch the human-only columns (Status, Approved by/at); write explicit agent-column ranges only.")
-        return
-    sheet = (m.group("sheet") or IDEAS_TAB).strip()
-    if sheet.lower() != IDEAS_TAB.lower():
-        return
+        return None
+    sheet = m.group("sheet").replace("''", "'").strip() if m.group("sheet") else None
     c1 = _col(m.group("c1")) if m.group("c1") else 0
-    c2 = _col(m.group("c2")) if m.group("c2") else (c1 if m.group("c1") and not rng.count(":") else IDEAS_LAST_COL)
+    c2 = _col(m.group("c2")) if m.group("c2") else (c1 if m.group("c1") and ":" not in rng else IDEAS_LAST_COL)
     r1 = int(m.group("r1")) if m.group("r1") else None
-    r2 = int(m.group("r2")) if m.group("r2") else r1 if not rng.count(":") else None
+    r2 = int(m.group("r2")) if m.group("r2") else (r1 if ":" not in rng else None)
+    return sheet, c1, c2, r1, r2
+
+
+def _a1_ranges(tool_input):
+    """Every A1 range string in the input, with the values that go with it."""
+    top_values = tool_input.get("values") if isinstance(tool_input, dict) else None
+    for d in _range_dicts(tool_input):
+        rngs = d.get("range") or d.get("ranges") or d.get("a1_range") or d.get("a1Range")
+        for rng in (rngs if isinstance(rngs, list) else [rngs]):
+            if isinstance(rng, str):
+                yield rng, d.get("values", top_values)
+
+
+def _check_columns(parts, values) -> None:
+    _, c1, c2, r1, r2 = parts
     if r1 == 1 and r2 == 1:
         return  # header row (setup)
     if c2 < IDEAS_FIRST_GUARDED_COL:
         return
     if c2 > IDEAS_STATUS_COL:
-        block("the agent never writes the human-only columns of the Ideas tab "
+        block("the agent never writes the human-only columns "
               "(Approved by / Approved at / Planned publish date). Only a human approves ideas.")
-    rows = values if values is not None else fallback_values
-    if not isinstance(rows, list) or not rows:
-        block("writes reaching the Status column of the Ideas tab must carry the values "
-              "(Status = New on row creation only).")
-    for row in rows:
+    if not isinstance(values, list) or not values:
+        block("writes reaching the Status column must carry the values (Status = New on row creation only).")
+    for row in values:
         if not isinstance(row, list):
             continue
         pos = IDEAS_STATUS_COL - c1
-        if 0 <= pos < len(row) and str(row[pos]).strip() != "New":
+        if 0 <= pos < len(row) and str(row[pos]).strip().lstrip("'") != "New":
             block("the agent may only write Status = New (when creating an idea row). "
                   "Only a human changes Status.")
 
 
 def check_sheets(tool: str, tool_input, project: Path) -> None:
     action = tool.split("__")[-1]
+    if not isinstance(tool_input, dict):
+        tool_input = {}
     if SHEETS_DESTRUCTIVE_RE.search(action):
-        block(f"'{action}' would delete or clear spreadsheet content; ask a human to do it in Google Sheets.")
-    for k, _ in _walk(tool_input):
-        if isinstance(k, str) and re.match(r"^(delete|clear|cut)", k, re.I):
-            block(f"'{k}' requests delete or clear spreadsheet content; ask a human to do it.")
+        block(f"'{action}' would delete, clear or copy spreadsheet content; ask a human to do it in Google Sheets.")
+    for k, v in _walk(tool_input):
+        if isinstance(k, str) and re.match(r"^(delete|clear|cut|duplicate|updatespreadsheetproperties)", k, re.I):
+            block(f"'{k}' is not allowed on the team's spreadsheet; ask a human to do it.")
+        if isinstance(k, str) and k.lower() == "allsheets" and v is True:
+            block("requests across all tabs are not allowed; the agent works only in its own tab.")
+
+    cfg = sheets_config(project)
+    tab = cfg["tab"]
+    if not cfg["spreadsheet_id"] or not tab:
+        block("config/settings.yaml → sheets.spreadsheet_id / tab is not set; set it before using Google Sheets.")
+    for k, v in _walk(tool_input):
+        if isinstance(k, str) and k.lower() in ("spreadsheetid", "spreadsheet_id", "destinationspreadsheetid") \
+                and isinstance(v, str) and v.strip() != cfg["spreadsheet_id"]:
+            block(f"only the configured spreadsheet ({cfg['spreadsheet_id']}) may be used.")
+
+    for rng, values in _a1_ranges(tool_input):
+        parts = _a1_parts(rng, tab)
+        if parts is None or parts[0] is None or parts[0] != tab:
+            block(f"range '{rng}' is outside the agent's tab '{tab}'. The agent never reads or writes other "
+                  f"tabs of the team's spreadsheet; always prefix ranges with '{tab}'!.")
+    if tool_input.get("includeGridData") and not tool_input.get("ranges"):
+        block(f"includeGridData needs explicit ranges on '{tab}' (other tabs are off limits).")
+
+    for k, v in _walk(tool_input):
+        if isinstance(k, str) and k.lower() in ("sheetid", "sourcesheetid") and isinstance(v, int) \
+                and not isinstance(v, bool) and v != cfg["sheet_id"]:
+            if cfg["sheet_id"] is None and k.lower() == "sheetid":
+                continue  # allowed only inside addSheet (checked below) before the id is known
+            block(f"sheetId {v} is not the agent's tab '{tab}' (sheet_id {cfg['sheet_id']}).")
+    for k, v in _walk(tool_input):
+        if isinstance(k, str) and k.lower() == "addsheet" and isinstance(v, dict):
+            title = ((v.get("properties") or {}).get("title") or "").strip()
+            if title != tab:
+                block(f"the agent may only add its own tab '{tab}'.")
+    if cfg["sheet_id"] is None and isinstance(tool_input.get("requests"), (list, str)):
+        reqs = tool_input["requests"]
+        if isinstance(reqs, str):
+            try:
+                reqs = json.loads(reqs)
+            except ValueError:
+                reqs = []
+        for req in reqs if isinstance(reqs, list) else []:
+            if isinstance(req, dict) and set(req) - {"addSheet"}:
+                block("set sheets.sheet_id in config/settings.yaml (after adding the tab) before other "
+                      "spreadsheet requests.")
+
     if SHEETS_READ_RE.search(action):
         return
     if (project / "data" / ".run_active").exists() and not SHEETS_VALUES_RE.search(action):
         block(f"'{action}' changes the spreadsheet's structure; during a run only cell values are written "
               "(update_values). Do structural changes in a setup session (sheets-sync procedure E).")
     for _, v in _walk_values(tool_input):
-        t = v.strip().lower()
+        t = v.strip().lstrip("'").strip().lower()
         if t == "approved" or re.fullmatch(r'=\s*"approved"\s*', t):
             block("the agent must never write 'Approved'. Only a human approves ideas.")
-    top_values = tool_input.get("values") if isinstance(tool_input, dict) else None
-    for d in _range_dicts(tool_input):
-        rngs = d.get("range") or d.get("ranges") or d.get("a1_range") or d.get("a1Range")
-        for rng in (rngs if isinstance(rngs, list) else [rngs]):
-            if isinstance(rng, str):
-                _check_ideas_range(rng, d.get("values"), top_values)
+    for rng, values in _a1_ranges(tool_input):
+        _check_columns(_a1_parts(rng, tab), values)
 
 
 def check_mcp(tool: str, tool_input, project: Path = Path(".")) -> None:

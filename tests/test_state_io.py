@@ -106,6 +106,6 @@ def test_commit_without_pull_fails(env):
 
 def test_mark_cli(env, remote, capsys):
     state_io.pull()
-    assert state_io.main(["mark", "agent_log_written", "--note", "row created"]) == 0
+    assert state_io.main(["mark", "sheets_failed", "--note", "row created"]) == 0
     st = read_json(env.data / "run_status.json")
-    assert st["agent_log_written"] is True and st["notes"] == ["agent_log_written: row created"]
+    assert st["sheets_failed"] is True and st["notes"] == ["sheets_failed: row created"]

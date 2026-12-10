@@ -8,10 +8,10 @@ state_io pull ─► collect (Python: fetch → normalize → prefilter → dedu
    ─► triage (haiku) ─► analysts in parallel (opus: immigration · sonnet: job market)
    ─► verify_quotes (Python) ─► fact-checker (sonnet, claims only) ⟲ max 2 rounds
    ─► finalize (Python: weighted score, priority, top 5–8)
-   ─► Google Sheets: Ideas (Status = New) + Link Inbox + Agent Log
+   ─► Google Sheets, one tab 'Content AI Agent' in the team file: ideas (Status = New), pasted links
    ─► morning brief (+ urgent alert if Critical) ─► state_io commit (push branch `state`)
 ```
-Humans review in Google Sheets (tab **Cần duyệt**, edit Status in **Ideas**) and set Approved / Rejected / Later. The agent never
+Humans review in that tab (filter view **Cần duyệt**) and set Approved / Rejected / Later. The agent never
 approves and never posts to social media — enforced by hooks, not only by prompts.
 
 Setup for a new account: **[SETUP.md](SETUP.md)**. Rules for Claude: **[CLAUDE.md](CLAUDE.md)**.
@@ -27,7 +27,7 @@ Setup for a new account: **[SETUP.md](SETUP.md)**. Rules for Claude: **[CLAUDE.m
 | Migration Advisory Committee | Atom | High |
 | Parliament: Home Office written statements, immigration bills, committee publications | Parliament APIs | High/Medium |
 | ONS labour market | Release calendar RSS (+ keyword filter) | Medium |
-| UKCISA, Prospects/Luminate, targetjobs, ISE, Gradcracker, Bright Network, CIPD | **manual** – no feed, or 403 to bots. Paste links into the **Link Inbox** tab | — |
+| UKCISA, Prospects/Luminate, targetjobs, ISE, Gradcracker, Bright Network, CIPD | **manual** – no feed, or 403 to bots. Paste links into the agent's tab (Item ID empty, URL in Sources) | — |
 
 LinkedIn and employer career pages are never scraped.
 
@@ -64,12 +64,12 @@ changes (new change note, new bill stage, new CSV), so updates of the same page 
 ## State (branch `state`)
 `seen_items.json` (processed ids, pruned after 120 days) · `source_health.json` (consecutive
 failures per source) · `sponsors/workers.tsv` + `meta.json` · `last_run.json`.
-An item is marked processed only when triage dropped it or it was written to the Ideas sheet, so failures
+An item is marked processed only when triage dropped it or it was written to the review sheet, so failures
 are retried the next day. Items beyond the per-run caps also stay new.
 
 ## Errors
 Each source is fetched in isolation with retry + exponential backoff (3 tries). A failing source
-makes the run `Partial`, is listed in the brief and Agent Log, and triggers an alert when ≥3 sources
+makes the run `Partial`, is listed in the brief and the run log (`run_log.jsonl` on `state`), and triggers an alert when ≥3 sources
 fail in one run or one source fails 3 runs in a row (`config/settings.yaml → alerts`). Fatal errors
 follow the Failure path in `daily-run`; the Stop hook prevents a run from ending silently.
 

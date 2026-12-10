@@ -4,9 +4,8 @@
 Only acts when a run was started in this checkout (data/run_status.json exists). Dev sessions
 without a run are never affected.
 
-Blocks the stop (exit 2, instructions on stderr) when:
-  A. data/.run_active still exists  -> state was never committed (`state_io commit` not run);
-  B. a live run finished but the Agent Log row was neither written nor reported as failed.
+Blocks the stop (exit 2, instructions on stderr) when data/.run_active still exists, i.e. state
+was never committed (`state_io commit` not run). The commit also writes the run log line.
 
 If the hook already blocked once (`stop_hook_active`), it lets the session end, so a broken
 Sheets connector can never cause an endless loop; the problem is recorded in run_status.json.
@@ -37,13 +36,8 @@ def main() -> None:
     problems = []
     if (data / ".run_active").exists():
         problems.append(
-            "the run is still active: state was not committed. Finish the brief, write the Agent Log, then run "
+            "the run is still active: state was not committed. Finish the brief, then run "
             "`python -m scripts.state_io commit` (use `--health-only` on the failure path, `--dry-run` in dry-run).")
-    elif status.get("mode") == "live" and not (status.get("agent_log_written") or status.get("agent_log_failed")):
-        problems.append(
-            "the Agent Log row was not written. Write it (sheets-sync skill, procedure D) and run "
-            "`python -m scripts.state_io mark agent_log_written`; if Google Sheets is unavailable, say so at the top of "
-            "the final message and run `python -m scripts.state_io mark agent_log_failed --note \"<error>\"`.")
 
     if not problems:
         sys.exit(0)

@@ -24,71 +24,125 @@ def guard(tool, tool_input, project):
 
 # ------------------------------------------------------------- Google Sheets review desk
 SHEETS = "mcp__Google_Sheets__"
+SID = "1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys"
+T = "'Content AI Agent'!"
+
+
+def sheets_project(tmp_path, sheet_id="123"):
+    (tmp_path / "config").mkdir(exist_ok=True)
+    (tmp_path / "config" / "settings.yaml").write_text(
+        "timezone: Europe/London\n# Review desk\nsheets:\n"
+        f'  spreadsheet_id: "{SID}"   # team file\n  tab: "Content AI Agent"\n'
+        f"  sheet_id: {sheet_id}\n  owner_name: Vi\n\ncontent_mix:\n  immigration: null\n")
+    return tmp_path
+
+
+def sguard(tool, tool_input, project):
+    return guard(SHEETS + tool, {"spreadsheetId": SID, **tool_input}, project)
+
+
+def test_hook_reads_real_config():
+    spec = __import__("importlib.util").util.spec_from_file_location("g", GUARD)
+    g = __import__("importlib.util").util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    cfg = g.sheets_config(ROOT)
+    assert cfg["spreadsheet_id"] == SID and cfg["tab"] == "Content AI Agent"
 
 
 @pytest.mark.parametrize("tool_input", [
-    {"spreadsheet_id": "s", "range": "Ideas!Z5", "values": [["Approved"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!A5:Z5", "values": [["id"] + [""] * 24 + ["Approved"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!A5:Z5", "values": [["id"] + [""] * 24 + ["Later"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!AA5", "values": [["Vi"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!AB5:AB5", "values": [["2026-12-10"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!A5:AC5", "values": [["id"] + [""] * 24 + ["New", "", "", ""]]},
-    {"spreadsheet_id": "s", "range": "Ideas", "values": [["x"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!5:5", "values": [["x"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!Y5:Z5"},
-    {"spreadsheet_id": "s", "range": "'Link Inbox'!D2", "values": [["approved"]]},
-    {"spreadsheet_id": "s", "data": [{"range": "Ideas!D2:X2", "values": [["t"]]},
-                                     {"range": "Ideas!Z2", "values": [["Rejected"]]}]},
-    {"spreadsheet_id": "s", "range": "Ideas!Z5", "values": json.dumps([["Approved"]])},
-    {"spreadsheet_id": "s", "range": "Ideas!Z5", "values": [['="Approved"']]},
+    {"range": T + "Z5", "values": [["Approved"]]},
+    {"range": T + "A5:Z5", "values": [["id"] + [""] * 24 + ["Approved"]]},
+    {"range": T + "A5:Z5", "values": [["id"] + [""] * 24 + ["Later"]]},
+    {"range": T + "AA5", "values": [["Vi"]]},
+    {"range": T + "AB5:AB5", "values": [["2026-12-10"]]},
+    {"range": T + "A5:AC5", "values": [["id"] + [""] * 24 + ["New", "", "", ""]]},
+    {"range": "'Content AI Agent'", "values": [["x"]]},
+    {"range": T + "5:5", "values": [["x"]]},
+    {"range": T + "Y5:Z5"},
+    {"range": T + "D2", "values": [["'Approved"]]},
+    {"range": T + "Z5", "values": [['="Approved"']]},
 ])
 def test_sheets_approval_writes_blocked(tmp_path, tool_input):
-    code, err = guard(SHEETS + "update_values", tool_input, tmp_path)
+    code, err = sguard("update_values", tool_input, sheets_project(tmp_path))
     assert code == 2, tool_input
     assert "human" in err or "Status" in err
 
 
+@pytest.mark.parametrize("tool,tool_input", [
+    ("update_values", {"range": "Projects!A1", "values": [["x"]]}),
+    ("update_values", {"range": "A1:B2", "values": [["x"]]}),
+    ("get_values", {"range": "TASKS!A1:Z"}),
+    ("get_values", {"range": "'Lead Generation'!A:A"}),
+    ("append_values", {"range": "Projects!A1", "values": [["x"]]}),
+    ("get_spreadsheet", {"includeGridData": True}),
+    ("get_spreadsheet", {"includeGridData": True, "ranges": ["Projects!A1:B2"]}),
+    ("update_spreadsheet", {"requests": [{"repeatCell": {"range": {"sheetId": 94918059}, "cell": {}, "fields": "x"}}]}),
+    ("update_spreadsheet", {"requests": [{"addSheet": {"properties": {"title": "Other"}}}]}),
+    ("update_spreadsheet", {"requests": [{"updateSpreadsheetProperties": {"properties": {"title": "x"}, "fields": "title"}}]}),
+    ("update_spreadsheet", {"requests": [{"findReplace": {"find": "a", "replacement": "b", "allSheets": True}}]}),
+    ("copy_sheet_to_another_spreadsheet", {"sheetId": 123, "destinationSpreadsheetId": "other"}),
+])
+def test_sheets_other_tabs_off_limits(tmp_path, tool, tool_input):
+    assert sguard(tool, tool_input, sheets_project(tmp_path))[0] == 2, (tool, tool_input)
+
+
+def test_sheets_other_spreadsheet_blocked(tmp_path):
+    sheets_project(tmp_path)
+    assert guard(SHEETS + "get_values", {"spreadsheetId": "other", "range": T + "A1"}, tmp_path)[0] == 2
+
+
+def test_sheets_blocked_when_not_configured(tmp_path):
+    assert guard(SHEETS + "get_values", {"spreadsheetId": SID, "range": T + "A1"}, tmp_path)[0] == 2
+
+
 @pytest.mark.parametrize("tool_input", [
-    {"spreadsheet_id": "s", "range": "Ideas!D2:X2", "values": [["t"] * 21]},
-    {"spreadsheet_id": "s", "range": "Ideas!A5:Z6",
-     "values": [["a"] + [""] * 23 + [True, "New"], ["b"] + [""] * 23 + [False, "New"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!A1:AC1", "values": [["Item ID", "...", "Approved by"]]},
-    {"spreadsheet_id": "s", "range": "'Link Inbox'!D2:E2", "values": [[True, "2026-12-10"]]},
-    {"spreadsheet_id": "s", "range": "'Agent Log'!A3:L3", "values": [["2026-12-10", "x", "live", "Success"]]},
-    {"spreadsheet_id": "s", "range": "Ideas!D2:X2", "values": [["Approved visa routes explained"]]},
+    {"range": T + "D2:X2", "values": [["t"] * 21]},
+    {"range": T + "A5:Z6", "values": [["a"] + [""] * 23 + [True, "New"], ["b"] + [""] * 23 + [False, "'New"]]},
+    {"range": T + "A1:AC1", "values": [["Item ID", "...", "Approved by"]]},
+    {"range": T + "A7:D7", "values": [["id", "'2026-12-10", "t", "[Not analysed – dropped]"]]},
+    {"range": T + "D2:X2", "values": [["Approved visa routes explained"]]},
 ])
 def test_sheets_allowed_writes(tmp_path, tool_input):
-    assert guard(SHEETS + "update_values", tool_input, tmp_path)[0] == 0, tool_input
+    assert sguard("update_values", tool_input, sheets_project(tmp_path))[0] == 0, tool_input
 
 
 @pytest.mark.parametrize("tool,tool_input", [
-    ("get_values", {"spreadsheet_id": "s", "range": "Ideas!Y2:AB"}),
-    ("get_spreadsheet", {"spreadsheet_id": "s"}),
-    ("update_spreadsheet", {"requests": [{"setDataValidation": {"range": {"sheetId": 0}, "rule": {
+    ("get_values", {"range": T + "A1:D"}),
+    ("get_values", {"range": T + "U1:U"}),
+    ("get_spreadsheet", {"fields": ["sheets.properties"]}),
+    ("update_spreadsheet", {"requests": [{"setDataValidation": {"range": {"sheetId": 123}, "rule": {
         "condition": {"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "New"}, {"userEnteredValue": "Approved"}]}}}}]}),
-    ("update_formulas", {"spreadsheet_id": "s", "range": "'Cần duyệt'!A2", "formula": '=FILTER(Ideas!A2:A, Ideas!Z2:Z="New")'}),
+    ("update_spreadsheet", {"requests": [{"addFilterView": {"filter": {"title": "Cần duyệt", "range": {"sheetId": 123}}}}]}),
 ])
 def test_sheets_reads_and_setup_allowed(tmp_path, tool, tool_input):
-    assert guard(SHEETS + tool, tool_input, tmp_path)[0] == 0
+    assert sguard(tool, tool_input, sheets_project(tmp_path))[0] == 0, (tool, tool_input)
+
+
+def test_sheets_add_own_tab_before_id_known(tmp_path):
+    sheets_project(tmp_path, sheet_id="null")
+    ok = {"requests": [{"addSheet": {"properties": {"title": "Content AI Agent"}}}]}
+    assert sguard("update_spreadsheet", ok, tmp_path)[0] == 0
+    other = {"requests": [{"addSheet": {"properties": {"title": "Content AI Agent"}}},
+                          {"repeatCell": {"range": {"sheetId": 0}, "cell": {}, "fields": "x"}}]}
+    assert sguard("update_spreadsheet", other, tmp_path)[0] == 2
 
 
 @pytest.mark.parametrize("tool,tool_input", [
-    ("delete_sheet", {"spreadsheet_id": "s"}),
-    ("clear_values", {"spreadsheet_id": "s", "range": "Ideas!A2:X"}),
-    ("update_spreadsheet", {"requests": [{"deleteDimension": {"range": {"sheetId": 0}}}]}),
-    ("update_spreadsheet", {"requests": json.dumps([{"deleteSheet": {"sheetId": 1}}])}),
+    ("batch_clear_values", {"ranges": [T + "A2:X"]}),
+    ("update_spreadsheet", {"requests": [{"deleteDimension": {"range": {"sheetId": 123}}}]}),
+    ("update_spreadsheet", {"requests": json.dumps([{"deleteSheet": {"sheetId": 123}}])}),
 ])
 def test_sheets_destructive_blocked(tmp_path, tool, tool_input):
-    assert guard(SHEETS + tool, tool_input, tmp_path)[0] == 2
+    assert sguard(tool, tool_input, sheets_project(tmp_path))[0] == 2
 
 
 def test_sheets_structure_changes_blocked_during_run(tmp_path):
+    sheets_project(tmp_path)
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / ".run_active").write_text("live")
     for tool in ("update_spreadsheet", "update_formulas", "insert_dimension"):
-        assert guard(SHEETS + tool, {"spreadsheet_id": "s"}, tmp_path)[0] == 2, tool
-    ok = {"spreadsheet_id": "s", "range": "Ideas!D2:X2", "values": [["t"]]}
-    assert guard(SHEETS + "update_values", ok, tmp_path)[0] == 0
+        assert sguard(tool, {}, tmp_path)[0] == 2, tool
+    assert sguard("update_values", {"range": T + "D2:X2", "values": [["t"]]}, tmp_path)[0] == 0
 
 
 # ------------------------------------------------------------- Notion approval
@@ -233,19 +287,13 @@ def test_stop_no_run(tmp_path):
 
 
 def test_stop_blocks_active_run(tmp_path):
-    code, err = stop(tmp_path, active=True, mode="live", agent_log_written=True)
+    code, err = stop(tmp_path, active=True, mode="live")
     assert code == 2 and "state_io commit" in err
 
 
-def test_stop_blocks_missing_agent_log(tmp_path):
-    code, err = stop(tmp_path, mode="live", state_pushed=True, agent_log_written=False)
-    assert code == 2 and "Agent Log" in err
-
-
-def test_stop_ok_when_complete_or_reported(tmp_path):
-    assert stop(tmp_path, mode="live", state_pushed=True, agent_log_written=True)[0] == 0
-    assert stop(tmp_path, mode="live", state_pushed=True, agent_log_failed=True)[0] == 0
-    assert stop(tmp_path, mode="dry-run", state_pushed=False)[0] == 0
+def test_stop_ok_after_commit(tmp_path):
+    assert stop(tmp_path, mode="live", state_pushed=True)[0] == 0
+    assert stop(tmp_path, mode="live", state_pushed=False, failed=True)[0] == 0
 
 
 def test_stop_does_not_loop(tmp_path):

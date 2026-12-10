@@ -18,7 +18,7 @@ from official sources only, with link + verbatim quote; uncertain → "Needs ver
    `first_run`. If this fails → Failure path (fatal: no state, so do not collect).
 
 2. **Manual links** *[live and dry-run]*. Load the `sheets-sync` skill, do procedure A (read the
-   Link Inbox tab → `data/raw/manual_inbox.json`). If Sheets fails, write `[]` to that file,
+   links pasted in the 'Content AI Agent' tab → `data/raw/manual_inbox.json`). If Sheets fails, write `[]` to that file,
    remember the error, and continue.
 
 3. **Collect.** `python3 -m scripts.run_pipeline collect`. Its stdout is the only summary you need
@@ -42,14 +42,14 @@ from official sources only, with link + verbatim quote; uncertain → "Needs ver
    - `pass: false` and round 1 → send the issues to the same analyst type: "Revise item <id>.
      Fact-checker issues: <issues JSON>", re-run verify_quotes, then fact-check again (round 2).
    - Still failing after round 2 → `set-verification <id> "Needs verification" --rounds 2 --issue "<short>"`.
-     Keep the item; it still goes to the Ideas sheet and may appear in the brief with that label.
+     Keep the item; it still goes to the review sheet and may appear in the brief with that label.
 
 7. **Finalize.** `python3 -m scripts.run_pipeline finalize` → `data/scored.json`,
    `data/brief_input.json`. If it reports scoring_errors for an id, ask that analyst once to fix the
    `scores` field, then re-run finalize; otherwise leave it out and mention it.
 
-8. **Google Sheets** *[live only]*. With `sheets-sync`: procedure B (upsert Ideas, write
-   `data/ideas_written.json`, mark Link Inbox rows), then procedure C (review status counts;
+8. **Google Sheets** *[live only]*. With `sheets-sync`: procedure B (upsert ideas incl. pasted-link
+   rows, write `data/ideas_written.json`), then procedure C (review status counts;
    dry-run may also run C, it only reads). A failure here is not fatal: note it and continue.
 
 9. **Brief.** Read `data/brief_input.json` and write the brief using `prompts/daily_brief.md`, in
@@ -58,7 +58,8 @@ from official sources only, with link + verbatim quote; uncertain → "Needs ver
    `settings.delivery.slack.enabled` / `gmail_draft.enabled` is true and the connector is
    available *[live only]*, also send/draft it there; a delivery failure is noted, not fatal.
 
-10. **Agent Log** *[live only]*. `sheets-sync` procedure D.
+10. **Run log.** Nothing to do: `state_io commit` (next step) appends the run's status, counts and
+    errors to `run_log.jsonl` on the `state` branch.
 
 11. **Save state.** `python3 -m scripts.state_io commit` (dry-run: `commit --dry-run`). If the push
     reports `warnings` (e.g. fallback branch used), put them in the final message. If commit fails →
@@ -70,12 +71,12 @@ from official sources only, with link + verbatim quote; uncertain → "Needs ver
 ## Failure path
 1. Write `data/brief.md` from `prompts/error_report.md`: which step failed, the error text, what
    was skipped, what was still done (e.g. Ideas written but state not saved).
-2. *[live only]* `python3 -m scripts.state_io mark failed`, then still try the Agent Log row (procedure D; it will say Failed).
+2. `python3 -m scripts.state_io mark failed` (the run log will say Failed).
 3. If state was pulled: `python3 -m scripts.state_io commit --health-only` (records source health,
    does not mark items processed, so they are retried tomorrow). If that fails too, say so.
 4. Final message starts with `⚠️ Agent run failed` followed by `data/brief.md`.
-The Stop hook will refuse to end the session while `data/.run_active` exists or (live) the Agent Log
-was neither written nor reported failed — resolve it instead of retrying blindly.
+The Stop hook will refuse to end the session while `data/.run_active` exists (state not
+committed) — resolve it instead of retrying blindly.
 
 ## Budget rules
 - Read only: command stdout, `data/triage.json`, `data/brief_input.json`. Never `data/raw/*`,

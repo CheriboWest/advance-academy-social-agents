@@ -8,8 +8,8 @@ description: Test the whole daily pipeline without side effects - no Google Shee
 Run the `daily-run` skill in **dry-run mode**:
 
 - Start with `python3 -m scripts.state_io pull --dry-run` (reads real state, so dedupe is realistic).
-- Skip every step marked *[live only]*: no Google Sheets writes (Ideas, Link Inbox flags, Agent Log), no
-  Slack/Gmail delivery. Reading the Link Inbox is allowed.
+- Skip every step marked *[live only]*: no Google Sheets writes, no
+  Slack/Gmail delivery. Reading the agent's tab (pasted links, review counts) is allowed.
 - End with `python3 -m scripts.state_io commit --dry-run` (prints what would be saved; pushes nothing).
 - Print `data/brief.md` as the final message, prefixed with `[DRY RUN – nothing written]`.
 

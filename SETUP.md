@@ -31,7 +31,7 @@ committees.parliament.uk
 publications.parliament.uk
 www.ons.gov.uk
 ```
-Manual links (Link Inbox tab) are fetched from whatever domain you paste; add a domain here if
+Manual links (pasted in the agent's tab) are fetched from whatever domain you paste; add a domain here if
 you paste from it often (e.g. `luminate.prospects.ac.uk`, `targetjobs.co.uk`, `ise.org.uk`,
 `www.ukcisa.org.uk`). If a domain is not allowed, the item is still created from your note.
 GitHub is reachable by default.
@@ -43,23 +43,25 @@ if [ -d advance-academy-social-agents ]; then (cd advance-academy-social-agents 
 **Environment variables / secrets:** none.
 
 ## 3. Google Sheets review desk (5 min, free)
-1. Google Drive → New → Google Sheets → **Advance Academy – Content AI Agent**. Share it with the
-   boss (Vi) as Editor.
-2. claude.ai → Settings → Connectors (https://claude.ai/customize/connectors) → connect
+The agent uses **one tab, `Content AI Agent`,** in the team's spreadsheet
+"Tool tracking table (Official)" and never touches the other tabs (hook-enforced).
+1. claude.ai → Settings → Connectors (https://claude.ai/customize/connectors) → connect
    **Google Sheets** with an account that can edit that file.
-3. Put the file URL and id (between `/d/` and `/edit`) into
-   `config/settings.yaml → sheets.spreadsheet_url / spreadsheet_id`, commit.
-4. Create the tabs, headers, dropdowns and formulas. Either:
+2. `config/settings.yaml → sheets`: `spreadsheet_id` (between `/d/` and `/edit`), `tab`, and
+   `sheet_id` (numeric id of the tab, filled in when the tab is created). Same file for a new
+   account: nothing to change.
+3. Create the tab, header, dropdowns and filter views. Either:
    - open an interactive cloud session on this repo and say *"Use the sheets-sync skill, procedure E"*, or
    - follow `docs/sheets-setup.md` by hand.
-5. Check the connector's tool names. `.claude/settings.json` allows
+4. Check the connector's tool names. `.claude/settings.json` allows
    `mcp__Google_Sheets__get_spreadsheet`, `__get_values`, `__update_values`. If the session shows
    different names (e.g. another server prefix), edit those three lines. The safety hook matches
    any server/tool name containing "sheet", so it does not depend on exact names.
 
-Column order in the **Ideas** tab is fixed (`scripts/sheets_rows.py`): never insert or move
+Column order in the agent's tab is fixed (`scripts/sheets_rows.py`): never insert or move
 columns there. Humans edit only *Status*, *Approved by*, *Approved at*, *Planned publish date*
 (and may untick *Requires owner approval*). Immigration ideas: only Vi approves.
+To have a link analysed: add a row with Item ID empty, the URL in *Sources*, a note in *Title*.
 
 Optional: Slack connector + `delivery.slack.enabled: true` and a channel in `config/settings.yaml`
 (also add an allow rule for the Slack send tool). Not needed for Phase 1.
@@ -71,8 +73,8 @@ Open a new cloud session on this repo in the environment above, permission mode 
 Run the dry-run skill.
 ```
 Expect: a brief prefixed `[DRY RUN – nothing written]`, no sheet changes, no new commit on `state`.
-Then run `Run the daily-run skill.` once for real and check: Ideas has new rows with Status = New,
-Agent Log has one row, branch `state` has a commit, and **no permission prompt appeared**. If one
+Then run `Run the daily-run skill.` once for real and check: the tab has new rows with Status = New,
+branch `state` has a commit (with a `run_log.jsonl` line), and **no permission prompt appeared**. If one
 did, add that exact tool to `permissions.allow` in `.claude/settings.json` (keep it narrow), commit.
 
 ## 5. Scheduled task (1 min)
