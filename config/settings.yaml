@@ -46,16 +46,19 @@ official_domains:
   - hansard.parliament.uk
   - www.ons.gov.uk
 
-# Notion (filled in once the databases exist; see .claude/skills/notion-sync/SKILL.md)
-notion:
-  workspace: "Advance Academy"
-  # Container: the "Content AI Agents" wiki home page (databases are created inline in it)
-  parent_page: "https://app.notion.com/p/b65e359b2ba641399df479473784da8e"
-  ideas_data_source: ""     # collection://... (filled after the databases are created)
-  agent_log_data_source: ""
-  link_inbox_data_source: ""
+# Review desk: Google Sheets (see .claude/skills/sheets-sync/SKILL.md, docs/sheets-setup.md)
+sheets:
+  spreadsheet_url: ""       # https://docs.google.com/spreadsheets/d/<id>/edit  (fill in after creating it)
+  spreadsheet_id: ""        # the <id> part of the URL
+  tabs:
+    ideas: Ideas            # column layout is fixed in scripts/sheets_rows.py (hook relies on it)
+    agent_log: Agent Log
+    link_inbox: Link Inbox
+    review: Cần duyệt
+    today: Today
   owner_name: "Vi Dao Nguyen Tuong"   # the Owner; only they approve Immigration ideas
-  owner_user_id: "8ac96c3e-fe0b-426c-8e34-164b76b46ec0"
+  owner_aliases: ["Vi"]               # values of the "Approved by" dropdown that mean the Owner
+  stale_review_days: 3
 
 # Content mix targets (Phase 2 placeholder: no data yet, not used for scoring in Phase 1)
 content_mix:

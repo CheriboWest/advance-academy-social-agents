@@ -4,7 +4,7 @@ Goal: Approved idea → multi-platform content package → Content Calendar → 
 Phase 3 (Buffer, video-assembly agent, Manychat) is out of scope.
 
 ## Flow (added to the daily run, after Phase 1 step 8)
-1. `notion-sync`: query Ideas with `Status = Approved` and no linked Content Calendar item.
+1. `sheets-sync`: read Ideas rows with `Status = Approved` that have no Content Calendar row yet.
 2. For each (cap per run), launch `content-writer` in parallel.
 3. Library check: compare the draft against the Library (past published content) — title +
    key-claim similarity; a near-duplicate is flagged, not dropped.
@@ -14,7 +14,7 @@ Still never publishes or schedules posts; guard hook unchanged.
 
 ## Agent `content-writer` (to create later)
 - Model: `sonnet` (writing quality vs cost); tools: `Read, Write` only (works from the analysis
-  file + Notion page text passed in; no web access → cannot introduce unsourced facts).
+  file + the idea row passed in; no web access → cannot introduce unsourced facts).
 - Input: `data/analysis/<id>.json`, approved platforms, `config/settings.yaml → voice` (to add).
 - Output `data/content/<id>.json`:
   - Reel script EN (hook ≤3s, 30–60s, on-screen text, CTA)
@@ -23,23 +23,23 @@ Still never publishes or schedules posts; guard hook unchanged.
   - hashtags per platform, source line, "Not legal advice" line for immigration
 - New skill `brand-voice` (tone per platform, banned claims, CTA library) preloaded into it.
 
-## DB "Content Calendar" (schema only)
-| Property | Type | Notes |
+## Tab "Content Calendar" (schema only; new tab in the review sheet)
+| Column | Type | Notes |
 |---|---|---|
 | Title | Title | |
-| Idea | Relation → Ideas | |
-| Platform | Select | FB Personal (VI), FB Page (VI), FB Group (VI), Instagram (EN), Threads (VI), TikTok (EN), TikTok (VI), YouTube Shorts (EN) |
-| Language | Select | EN, VI |
-| Format | Select | Reel, Carousel, Post, Story, Short |
+| Idea | Text | Item ID of the Ideas row (+ HYPERLINK to it) |
+| Platform | Dropdown | FB Personal (VI), FB Page (VI), FB Group (VI), Instagram (EN), Threads (VI), TikTok (EN), TikTok (VI), YouTube Shorts (EN) |
+| Language | Dropdown | EN, VI |
+| Format | Dropdown | Reel, Carousel, Post, Story, Short |
 | Script / Caption | Text | agent draft |
-| Status | Select | Drafting, Ready for review, Scheduled, Published — agent sets only Drafting / Ready for review |
-| Owner | Person | |
+| Status | Dropdown | Drafting, Ready for review, Scheduled, Published — agent sets only Drafting / Ready for review |
+| Owner | Dropdown | Vi / Admin |
 | Due date | Date | from Planned publish date |
 | Publish date | Date | human |
-| Library check | Select | OK, Possible duplicate |
+| Library check | Dropdown | OK, Possible duplicate |
 | Published URL | URL | human |
 
-## DB "Library" (schema only)
+## Tab "Library" (schema only)
 Title · Platform · Published date · URL · Topic tags · Key claims (text) — fed manually or from
 Content Calendar rows marked Published.
 
@@ -48,4 +48,4 @@ Content Calendar rows marked Published.
   `max_packages_per_run`.
 - `scripts/library_check.py`: deterministic similarity (normalized title + claims, e.g. token
   Jaccard) — Claude only judges borderline cases.
-- Hook: extend Notion guard so the agent cannot set Content Calendar `Status` to Scheduled/Published.
+- Hook: extend the Sheets guard so the agent cannot set Content Calendar `Status` to Scheduled/Published.

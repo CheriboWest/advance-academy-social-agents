@@ -1,4 +1,4 @@
-"""End-to-end run of every deterministic step, with Claude's parts (triage, analysis, Notion)
+"""End-to-end run of every deterministic step, with Claude's parts (triage, analysis, Sheets)
 simulated by writing the files they would write. Uses a local bare repo as the state remote."""
 import subprocess
 
@@ -46,8 +46,8 @@ def test_full_run_then_rerun(env, monkeypatch):
     assert fin["analysed"] == 3 and fin["in_brief"] == 3
     brief = read_json(env.data / "brief_input.json")
     assert brief["items"][0]["verification_status"] == "Verified"
-    write_json(env.data / "notion_written.json", {"written": kept})       # Notion step
-    state_io.main(["mark", "notion_written"])
+    write_json(env.data / "ideas_written.json", {"written": kept})       # Sheets step
+    state_io.main(["mark", "ideas_written"])
     state_io.main(["mark", "agent_log_written"])
     res = state_io.commit()
     assert res["pushed_to"] == "state"
@@ -61,14 +61,14 @@ def test_full_run_then_rerun(env, monkeypatch):
     state_io.commit()
 
 
-def test_failed_notion_write_is_retried_next_run(env, monkeypatch):
+def test_failed_sheets_write_is_retried_next_run(env, monkeypatch):
     bare = env.tmp / "remote.git"
     subprocess.run(["git", "init", "--quiet", "--bare", "-b", "main", str(bare)], check=True)
     monkeypatch.setenv("AA_STATE_REMOTE", str(bare))
     state_io.pull()
     run_pipeline.collect(offline=True, now=NOW)
     kept = fake_claude(env)
-    # Notion failed: nothing written -> commit marks only triage-dropped items
+    # Sheets write failed: nothing written -> commit marks only triage-dropped items
     state_io.commit()
     state_io.pull()
     out = run_pipeline.collect(offline=True, now=NOW)

@@ -22,6 +22,75 @@ def guard(tool, tool_input, project):
     return run(GUARD, {"tool_name": tool, "tool_input": tool_input, "cwd": str(project)}, project)
 
 
+# ------------------------------------------------------------- Google Sheets review desk
+SHEETS = "mcp__Google_Sheets__"
+
+
+@pytest.mark.parametrize("tool_input", [
+    {"spreadsheet_id": "s", "range": "Ideas!Z5", "values": [["Approved"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!A5:Z5", "values": [["id"] + [""] * 24 + ["Approved"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!A5:Z5", "values": [["id"] + [""] * 24 + ["Later"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!AA5", "values": [["Vi"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!AB5:AB5", "values": [["2026-12-10"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!A5:AC5", "values": [["id"] + [""] * 24 + ["New", "", "", ""]]},
+    {"spreadsheet_id": "s", "range": "Ideas", "values": [["x"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!5:5", "values": [["x"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!Y5:Z5"},
+    {"spreadsheet_id": "s", "range": "'Link Inbox'!D2", "values": [["approved"]]},
+    {"spreadsheet_id": "s", "data": [{"range": "Ideas!D2:X2", "values": [["t"]]},
+                                     {"range": "Ideas!Z2", "values": [["Rejected"]]}]},
+    {"spreadsheet_id": "s", "range": "Ideas!Z5", "values": json.dumps([["Approved"]])},
+    {"spreadsheet_id": "s", "range": "Ideas!Z5", "values": [['="Approved"']]},
+])
+def test_sheets_approval_writes_blocked(tmp_path, tool_input):
+    code, err = guard(SHEETS + "update_values", tool_input, tmp_path)
+    assert code == 2, tool_input
+    assert "human" in err or "Status" in err
+
+
+@pytest.mark.parametrize("tool_input", [
+    {"spreadsheet_id": "s", "range": "Ideas!D2:X2", "values": [["t"] * 21]},
+    {"spreadsheet_id": "s", "range": "Ideas!A5:Z6",
+     "values": [["a"] + [""] * 23 + [True, "New"], ["b"] + [""] * 23 + [False, "New"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!A1:AC1", "values": [["Item ID", "...", "Approved by"]]},
+    {"spreadsheet_id": "s", "range": "'Link Inbox'!D2:E2", "values": [[True, "2026-12-10"]]},
+    {"spreadsheet_id": "s", "range": "'Agent Log'!A3:L3", "values": [["2026-12-10", "x", "live", "Success"]]},
+    {"spreadsheet_id": "s", "range": "Ideas!D2:X2", "values": [["Approved visa routes explained"]]},
+])
+def test_sheets_allowed_writes(tmp_path, tool_input):
+    assert guard(SHEETS + "update_values", tool_input, tmp_path)[0] == 0, tool_input
+
+
+@pytest.mark.parametrize("tool,tool_input", [
+    ("get_values", {"spreadsheet_id": "s", "range": "Ideas!Y2:AB"}),
+    ("get_spreadsheet", {"spreadsheet_id": "s"}),
+    ("update_spreadsheet", {"requests": [{"setDataValidation": {"range": {"sheetId": 0}, "rule": {
+        "condition": {"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "New"}, {"userEnteredValue": "Approved"}]}}}}]}),
+    ("update_formulas", {"spreadsheet_id": "s", "range": "'Cần duyệt'!A2", "formula": '=FILTER(Ideas!A2:A, Ideas!Z2:Z="New")'}),
+])
+def test_sheets_reads_and_setup_allowed(tmp_path, tool, tool_input):
+    assert guard(SHEETS + tool, tool_input, tmp_path)[0] == 0
+
+
+@pytest.mark.parametrize("tool,tool_input", [
+    ("delete_sheet", {"spreadsheet_id": "s"}),
+    ("clear_values", {"spreadsheet_id": "s", "range": "Ideas!A2:X"}),
+    ("update_spreadsheet", {"requests": [{"deleteDimension": {"range": {"sheetId": 0}}}]}),
+    ("update_spreadsheet", {"requests": json.dumps([{"deleteSheet": {"sheetId": 1}}])}),
+])
+def test_sheets_destructive_blocked(tmp_path, tool, tool_input):
+    assert guard(SHEETS + tool, tool_input, tmp_path)[0] == 2
+
+
+def test_sheets_structure_changes_blocked_during_run(tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / ".run_active").write_text("live")
+    for tool in ("update_spreadsheet", "update_formulas", "insert_dimension"):
+        assert guard(SHEETS + tool, {"spreadsheet_id": "s"}, tmp_path)[0] == 2, tool
+    ok = {"spreadsheet_id": "s", "range": "Ideas!D2:X2", "values": [["t"]]}
+    assert guard(SHEETS + "update_values", ok, tmp_path)[0] == 0
+
+
 # ------------------------------------------------------------- Notion approval
 @pytest.mark.parametrize("tool_input", [
     {"page_id": "p", "properties": {"Status": "Approved"}},

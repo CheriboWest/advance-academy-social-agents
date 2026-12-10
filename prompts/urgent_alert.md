@@ -14,4 +14,4 @@ language as the brief. One block per Critical item, max ~6 lines each. Facts onl
 - Source: "{key_quote.text}" — {key_quote.url}
 {if verification_status == "Needs verification": "- ⚠️ Not fully verified yet – check the source before acting."}
 
-Action: Owner to review in Notion (view "Cần duyệt"). Do not publish anything until approved.
+Action: Owner to review in the sheet (tab "Cần duyệt"). Do not publish anything until approved.

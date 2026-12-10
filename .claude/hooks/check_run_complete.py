@@ -9,7 +9,7 @@ Blocks the stop (exit 2, instructions on stderr) when:
   B. a live run finished but the Agent Log row was neither written nor reported as failed.
 
 If the hook already blocked once (`stop_hook_active`), it lets the session end, so a broken
-Notion connector can never cause an endless loop; the problem is recorded in run_status.json.
+Sheets connector can never cause an endless loop; the problem is recorded in run_status.json.
 """
 from __future__ import annotations
 
@@ -41,8 +41,8 @@ def main() -> None:
             "`python -m scripts.state_io commit` (use `--health-only` on the failure path, `--dry-run` in dry-run).")
     elif status.get("mode") == "live" and not (status.get("agent_log_written") or status.get("agent_log_failed")):
         problems.append(
-            "the Agent Log row was not written. Write it (notion-sync skill) and run "
-            "`python -m scripts.state_io mark agent_log_written`; if Notion is unavailable, say so at the top of "
+            "the Agent Log row was not written. Write it (sheets-sync skill, procedure D) and run "
+            "`python -m scripts.state_io mark agent_log_written`; if Google Sheets is unavailable, say so at the top of "
             "the final message and run `python -m scripts.state_io mark agent_log_failed --note \"<error>\"`.")
 
     if not problems:

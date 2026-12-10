@@ -10,7 +10,7 @@
 #   exclude_keywords  optional; drop items containing any of these
 #
 # Every endpoint below was checked live on 2026-12-09.
-# Sources with no official feed/API are `type: manual` (not fetched; paste links into Notion Link Inbox).
+# Sources with no official feed/API are `type: manual` (not fetched; paste links into the Link Inbox tab of the review sheet).
 
 # ---------- Critical: immigration rules & Home Office ----------
 - id: govuk_immigration_rules
@@ -134,7 +134,7 @@
   category: Job Market
   default_priority: Low
 
-# ---------- Manual links pasted into Notion "Link Inbox" ----------
+# ---------- Manual links pasted into the review sheet's "Link Inbox" tab ----------
 # The daily-run skill copies unprocessed Link Inbox rows to data/raw/manual_inbox.json first.
 - id: manual_inbox
   type: manual_inbox

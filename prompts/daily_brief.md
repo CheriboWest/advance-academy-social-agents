@@ -10,7 +10,7 @@ every line comes from brief_input.json.
 **Advance Academy – Morning brief · {run_id}**
 {counts.fetched} fetched · {counts.new} new · {counts.analysed} analysed · {counts.in_brief} below
 {if alerts or failed_sources: "⚠️ Sources: " + failed_sources joined + "; " + alerts joined}
-{if awaiting review count from Notion > 0: "🕒 {n} ideas waiting for review > 3 days (view: Cần duyệt)"}
+{if awaiting review count from the sheet > 0: "🕒 {n} ideas waiting for review > 3 days (tab: Cần duyệt)"}
 
 For each item, in order:
 
@@ -27,7 +27,7 @@ Legal status wording: in_force → "In force"; laid_before_parliament → "Laid 
 proposed → "Proposal only – not law".
 
 Footer (one line each, only if applicable):
-- Immigration ideas need Owner approval in Notion (view "Cần duyệt").
+- Immigration ideas need Owner approval in the review sheet (tab "Cần duyệt").
 - {counts.deferred} more new items deferred to tomorrow (volume cap).
 - Non-owner approvals of Immigration ideas to confirm: {list}.
 - Warnings: {warnings}.

@@ -2,8 +2,12 @@
 """PreToolUse guard: enforces the hard rules in code, not only in prompts.
 
 Blocks (exit code 2, reason on stderr -> shown to Claude):
-  1. Any Notion *write* that sets Status = Approved, or fills "Approved by" / "Approved at";
-     any Notion tool that deletes, moves, restores, archives or trashes content.
+  1. Review desk (Google Sheets): any write of the value "Approved"; any write to the human-only
+     columns of the Ideas tab (Approved by / Approved at / Planned publish date), or to
+     Requires owner approval / Status except creating a row with Status = New; any delete/clear;
+     any structural change (formulas, dimensions, batch requests) while a run is active.
+     Notion (kept in case the desk moves back): writes setting Status = Approved or filling
+     Approved by / at; tools that delete, move, restore, archive or trash content.
   2. Any tool from a social-media / publishing server, any "publish/schedule post" style tool,
      and Bash commands that call social-media APIs.
   3. `git push` to main/master, force pushes and branch deletion, always; and any `git push`
@@ -21,6 +25,19 @@ import sys
 from pathlib import Path
 
 NOTION_RE = re.compile(r"notion", re.I)
+SHEETS_RE = re.compile(r"sheet|spreadsheet", re.I)
+SHEETS_READ_RE = re.compile(r"^(get|read|list|search|batch_?get|find)", re.I)
+SHEETS_DESTRUCTIVE_RE = re.compile(r"(delete|clear|remove|trash|cut)", re.I)
+SHEETS_VALUES_RE = re.compile(r"(update|append|write|batch_?update)_?values?$", re.I)
+# Must match scripts/sheets_rows.py (tests/test_hooks.py checks it).
+IDEAS_TAB = "Ideas"
+IDEAS_STATUS_COL = 25        # Z; Y (24) = Requires owner approval
+IDEAS_FIRST_GUARDED_COL = 24  # Y..Z writable only when creating a row with Status = New
+IDEAS_LAST_COL = 28          # AC; AA..AC are human-only
+SHEETS_EXEMPT_KEYS = {"datavalidation", "setdatavalidation", "condition", "addconditionalformatrule",
+                      "updateconditionalformatrule", "conditionalformats", "booleanrule", "rule"}
+A1_RE = re.compile(r"^(?:'?(?P<sheet>[^'!]+)'?!)?(?P<c1>[A-Za-z]{1,3})?(?P<r1>\d+)?"
+                   r"(?::(?P<c2>[A-Za-z]{1,3})?(?P<r2>\d+)?)?$")
 NOTION_READ_RE = re.compile(r"(search|fetch|query|get|list|retrieve|read)", re.I)
 NOTION_DESTRUCTIVE_RE = re.compile(r"(delete|move|restore|trash|archive)", re.I)
 SOCIAL_SERVER_RE = re.compile(
@@ -97,12 +114,119 @@ def check_notion(tool: str, tool_input) -> None:
         block("this Notion write appears to set Status to Approved. Only a human approves ideas.")
 
 
-def check_mcp(tool: str, tool_input) -> None:
+def _col(letters: str) -> int:
+    n = 0
+    for ch in letters.upper():
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def _walk_values(value, path=()):
+    """Yield (path, string) for every string, skipping validation / formatting rule subtrees."""
+    if isinstance(value, str):
+        s = value.strip()
+        if s[:1] in "{[":
+            try:
+                yield from _walk_values(json.loads(s), path)
+                return
+            except ValueError:
+                pass
+        yield path, value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            if str(k).lower() in SHEETS_EXEMPT_KEYS:
+                continue
+            yield from _walk_values(v, path + (str(k),))
+    elif isinstance(value, list):
+        for v in value:
+            yield from _walk_values(v, path)
+
+
+def _range_dicts(value):
+    """Yield every dict that carries an A1 range (top level or nested batch entries)."""
+    if isinstance(value, str) and value.strip()[:1] in "{[":
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return
+    if isinstance(value, dict):
+        if any(k in value for k in ("range", "ranges", "a1_range", "a1Range")):
+            yield value
+        for v in value.values():
+            if isinstance(v, (dict, list, str)):
+                yield from _range_dicts(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _range_dicts(v)
+
+
+def _check_ideas_range(rng: str, values, fallback_values) -> None:
+    rng = rng.strip().replace("$", "")
+    m = A1_RE.match(rng)
+    if not m:
+        if "!" not in rng and rng.strip("'").lower() == IDEAS_TAB.lower():
+            block("writing the whole Ideas tab would touch the human-only columns (Status, Approved by/at); write explicit agent-column ranges only.")
+        return
+    sheet = (m.group("sheet") or IDEAS_TAB).strip()
+    if sheet.lower() != IDEAS_TAB.lower():
+        return
+    c1 = _col(m.group("c1")) if m.group("c1") else 0
+    c2 = _col(m.group("c2")) if m.group("c2") else (c1 if m.group("c1") and not rng.count(":") else IDEAS_LAST_COL)
+    r1 = int(m.group("r1")) if m.group("r1") else None
+    r2 = int(m.group("r2")) if m.group("r2") else r1 if not rng.count(":") else None
+    if r1 == 1 and r2 == 1:
+        return  # header row (setup)
+    if c2 < IDEAS_FIRST_GUARDED_COL:
+        return
+    if c2 > IDEAS_STATUS_COL:
+        block("the agent never writes the human-only columns of the Ideas tab "
+              "(Approved by / Approved at / Planned publish date). Only a human approves ideas.")
+    rows = values if values is not None else fallback_values
+    if not isinstance(rows, list) or not rows:
+        block("writes reaching the Status column of the Ideas tab must carry the values "
+              "(Status = New on row creation only).")
+    for row in rows:
+        if not isinstance(row, list):
+            continue
+        pos = IDEAS_STATUS_COL - c1
+        if 0 <= pos < len(row) and str(row[pos]).strip() != "New":
+            block("the agent may only write Status = New (when creating an idea row). "
+                  "Only a human changes Status.")
+
+
+def check_sheets(tool: str, tool_input, project: Path) -> None:
+    action = tool.split("__")[-1]
+    if SHEETS_DESTRUCTIVE_RE.search(action):
+        block(f"'{action}' would delete or clear spreadsheet content; ask a human to do it in Google Sheets.")
+    for k, _ in _walk(tool_input):
+        if isinstance(k, str) and re.match(r"^(delete|clear|cut)", k, re.I):
+            block(f"'{k}' requests delete or clear spreadsheet content; ask a human to do it.")
+    if SHEETS_READ_RE.search(action):
+        return
+    if (project / "data" / ".run_active").exists() and not SHEETS_VALUES_RE.search(action):
+        block(f"'{action}' changes the spreadsheet's structure; during a run only cell values are written "
+              "(update_values). Do structural changes in a setup session (sheets-sync procedure E).")
+    for _, v in _walk_values(tool_input):
+        t = v.strip().lower()
+        if t == "approved" or re.fullmatch(r'=\s*"approved"\s*', t):
+            block("the agent must never write 'Approved'. Only a human approves ideas.")
+    top_values = tool_input.get("values") if isinstance(tool_input, dict) else None
+    for d in _range_dicts(tool_input):
+        rngs = d.get("range") or d.get("ranges") or d.get("a1_range") or d.get("a1Range")
+        for rng in (rngs if isinstance(rngs, list) else [rngs]):
+            if isinstance(rng, str):
+                _check_ideas_range(rng, d.get("values"), top_values)
+
+
+def check_mcp(tool: str, tool_input, project: Path = Path(".")) -> None:
     parts = tool.split("__")
     server = parts[1] if len(parts) > 1 else tool
     action = parts[-1]
     if NOTION_RE.search(server):
         check_notion(tool, tool_input)
+        return
+    if SHEETS_RE.search(server) or SHEETS_RE.search(action):
+        check_sheets(tool, tool_input, project)
         return
     if SOCIAL_SERVER_RE.search(server):
         block(f"tools from '{server}' are not allowed: the agent never posts to social media.")
@@ -145,7 +269,7 @@ def main() -> None:
     project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or ".")
 
     if tool.startswith("mcp__"):
-        check_mcp(tool, tool_input)
+        check_mcp(tool, tool_input, project)
     elif tool == "Bash":
         check_bash(str(tool_input.get("command", "")), project)
     elif tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):

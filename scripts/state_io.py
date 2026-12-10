@@ -6,7 +6,7 @@ state/ is a separate shallow clone of that branch (gitignored in the main checko
     python -m scripts.state_io pull [--dry-run]     start a run: clean data/, clone state, write run_status
     python -m scripts.state_io commit [--dry-run] [--health-only]
                                                      apply staged updates, commit, push; ends the run
-    python -m scripts.state_io mark <flag>           set a run_status flag (notion_written, agent_log_written, ...)
+    python -m scripts.state_io mark <flag>           set a run_status flag (ideas_written, agent_log_written, ...)
     python -m scripts.state_io status                print run_status.json
 
 Nothing else (and never Claude directly) pushes: the push target is fixed to the state branch.
@@ -140,7 +140,7 @@ def pull(dry_run: bool = False) -> dict:
         "first_run": not existed or not (sd / "seen_items.json").exists(),
         "state_pulled": True,
         "collected": False,
-        "notion_written": False,
+        "ideas_written": False,
         "agent_log_written": False,
         "state_pushed": False,
         "warnings": [],
@@ -152,14 +152,14 @@ def pull(dry_run: bool = False) -> dict:
 
 # ---------------------------------------------------------------- commit
 def _processed_ids() -> dict[str, dict]:
-    """Ids that are done: dropped by triage, or written to Notion."""
+    """Ids that are done: dropped by triage, or written to the Ideas sheet."""
     items = {i["id"]: i for i in read_json(data_dir() / "new_items.json", []) or []}
     done: dict[str, dict] = {}
     triage = read_json(data_dir() / "triage.json", {}) or {}
     for entry in triage.get("drop", []):
         iid = entry["id"] if isinstance(entry, dict) else entry
         done[iid] = {"outcome": "dropped"}
-    written = read_json(data_dir() / "notion_written.json", {}) or {}
+    written = read_json(data_dir() / "ideas_written.json", {}) or {}
     for iid in written.get("written", []):
         done[iid] = {"outcome": "written"}
     now = iso(utc_now())
@@ -269,7 +269,7 @@ def commit(dry_run: bool = False, health_only: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------- cli
-ALLOWED_FLAGS = {"notion_written", "agent_log_written", "agent_log_failed", "brief_sent", "failed"}
+ALLOWED_FLAGS = {"ideas_written", "agent_log_written", "agent_log_failed", "brief_sent", "failed"}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -33,13 +33,13 @@ def test_first_pull_initialises_and_commit_pushes(env, remote):
                                              {"id": "b", "url": "u2", "source": "s"},
                                              {"id": "c", "url": "u3", "source": "s"}])
     write_json(env.data / "triage.json", {"keep": [{"id": "a"}, {"id": "c"}], "drop": [{"id": "b", "reason": "x"}]})
-    write_json(env.data / "notion_written.json", {"written": ["a"]})
+    write_json(env.data / "ideas_written.json", {"written": ["a"]})
     write_json(env.data / "state_updates" / "source_health.json", {"s": {"consecutive_failures": 0}})
     res = state_io.commit()
     assert res["pushed_to"] == "state"
     assert "state" in branches(remote)
     seen = __import__("json").loads(show(remote, "state", "seen_items.json"))
-    assert set(seen) == {"a", "b"}, "c was analysed but not written to Notion -> retried tomorrow"
+    assert set(seen) == {"a", "b"}, "c was analysed but not written to the Ideas sheet -> retried tomorrow"
     assert not (env.data / ".run_active").exists()
     assert read_json(env.data / "run_status.json")["state_pushed"] is True
 
@@ -64,7 +64,7 @@ def test_dry_run_never_pushes(env, remote):
 
 def test_health_only_skips_seen_and_sponsors(env, remote):
     state_io.pull()
-    write_json(env.data / "notion_written.json", {"written": ["a"]})
+    write_json(env.data / "ideas_written.json", {"written": ["a"]})
     (env.data / "state_updates" / "sponsors").mkdir(parents=True)
     (env.data / "state_updates" / "sponsors" / "workers.tsv").write_text("x\ty\tz\tw\n")
     write_json(env.data / "state_updates" / "sponsors" / "meta.json", {})

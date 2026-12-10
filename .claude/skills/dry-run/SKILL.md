@@ -1,6 +1,6 @@
 ---
 name: dry-run
-description: Test the whole daily pipeline without side effects - no Notion writes, no state push - and print a sample morning brief. Use when developing or tuning prompts ("dry run", "test the pipeline", "show me a sample brief").
+description: Test the whole daily pipeline without side effects - no Google Sheets writes, no state push - and print a sample morning brief. Use when developing or tuning prompts ("dry run", "test the pipeline", "show me a sample brief").
 ---
 
 # Dry run
@@ -8,7 +8,7 @@ description: Test the whole daily pipeline without side effects - no Notion writ
 Run the `daily-run` skill in **dry-run mode**:
 
 - Start with `python3 -m scripts.state_io pull --dry-run` (reads real state, so dedupe is realistic).
-- Skip every step marked *[live only]*: no Notion writes (Ideas, Link Inbox flags, Agent Log), no
+- Skip every step marked *[live only]*: no Google Sheets writes (Ideas, Link Inbox flags, Agent Log), no
   Slack/Gmail delivery. Reading the Link Inbox is allowed.
 - End with `python3 -m scripts.state_io commit --dry-run` (prints what would be saved; pushes nothing).
 - Print `data/brief.md` as the final message, prefixed with `[DRY RUN – nothing written]`.

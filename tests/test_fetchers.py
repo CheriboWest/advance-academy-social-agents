@@ -78,7 +78,7 @@ def test_bill_id_changes_only_with_stage(ctx):
 
 def test_manual_inbox(ctx, env):
     write_json(env.data / "raw" / "manual_inbox.json", [
-        {"url": "https://www.gov.uk/government/news/graduate-route-changes", "note": "check this", "notion_page_id": "p1"},
+        {"url": "https://www.gov.uk/government/news/graduate-route-changes", "note": "check this", "inbox_row": 2},
         {"url": "https://www.gradcracker.com/blocked", "note": "Engineering grad salaries up 5%"},
     ])
     items = fetch_feed.fetch_manual_inbox(src(id="manual_inbox", category="Job Market"), ctx)

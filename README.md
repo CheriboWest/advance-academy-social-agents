@@ -8,10 +8,10 @@ state_io pull ─► collect (Python: fetch → normalize → prefilter → dedu
    ─► triage (haiku) ─► analysts in parallel (opus: immigration · sonnet: job market)
    ─► verify_quotes (Python) ─► fact-checker (sonnet, claims only) ⟲ max 2 rounds
    ─► finalize (Python: weighted score, priority, top 5–8)
-   ─► Notion: Ideas (Status = New) + Link Inbox + Agent Log
+   ─► Google Sheets: Ideas (Status = New) + Link Inbox + Agent Log
    ─► morning brief (+ urgent alert if Critical) ─► state_io commit (push branch `state`)
 ```
-Humans review in Notion (view **Cần duyệt**) and set Approved / Rejected / Later. The agent never
+Humans review in Google Sheets (tab **Cần duyệt**, edit Status in **Ideas**) and set Approved / Rejected / Later. The agent never
 approves and never posts to social media — enforced by hooks, not only by prompts.
 
 Setup for a new account: **[SETUP.md](SETUP.md)**. Rules for Claude: **[CLAUDE.md](CLAUDE.md)**.
@@ -27,7 +27,7 @@ Setup for a new account: **[SETUP.md](SETUP.md)**. Rules for Claude: **[CLAUDE.m
 | Migration Advisory Committee | Atom | High |
 | Parliament: Home Office written statements, immigration bills, committee publications | Parliament APIs | High/Medium |
 | ONS labour market | Release calendar RSS (+ keyword filter) | Medium |
-| UKCISA, Prospects/Luminate, targetjobs, ISE, Gradcracker, Bright Network, CIPD | **manual** – no feed, or 403 to bots. Paste links into Notion **Link Inbox** | — |
+| UKCISA, Prospects/Luminate, targetjobs, ISE, Gradcracker, Bright Network, CIPD | **manual** – no feed, or 403 to bots. Paste links into the **Link Inbox** tab | — |
 
 LinkedIn and employer career pages are never scraped.
 
@@ -42,7 +42,7 @@ yesterday's file (one-day lag).
 |---|---|
 | `config/sources.yaml` | all sources; add/disable without code changes |
 | `config/scoring.yaml` | 6 weights (25/20/20/15/10/10) + priority rules |
-| `config/settings.yaml` | language (en), caps, delivery, alert thresholds, Notion ids, state branch, content-mix placeholder |
+| `config/settings.yaml` | language (en), caps, delivery, alert thresholds, spreadsheet id, state branch, content-mix placeholder |
 | `scripts/run_pipeline.py` | CLI: `collect`, `claims`, `set-verification`, `finalize`, `status` |
 | `scripts/fetch_*.py`, `fetchers.py` | fetchers by endpoint type + registry |
 | `scripts/normalize.py`, `dedupe.py` | cleaning, keyword prefilter, dedupe (seen ids, 7-day window, cross-source) |
@@ -50,10 +50,11 @@ yesterday's file (one-day lag).
 | `scripts/verify_quotes.py` | checks quotes appear verbatim on official pages |
 | `scripts/state_io.py` | `pull` / `commit` / `mark` – state on branch `state` (fallback `claude/state`) |
 | `prompts/` | brief, urgent alert, error report templates |
-| `.claude/skills/` | `daily-run`, `dry-run`, `score-idea`, `notion-sync`, `add-source` |
+| `.claude/skills/` | `daily-run`, `dry-run`, `score-idea`, `sheets-sync`, `add-source` |
 | `.claude/agents/` | `triage`, `immigration-analyst`, `job-market-analyst`, `fact-checker` |
 | `.claude/hooks/` | `guard_rules.py` (PreToolUse), `check_run_complete.py` (Stop) |
-| `docs/` | Notion manual setup, Phase 2 design |
+| `scripts/sheets_rows.py` | builds every Google Sheets write (fixed columns, idempotent upsert by Item ID) |
+| `docs/` | Google Sheets manual setup, Phase 2 design |
 
 ## Normalized item
 `id, source, title, url, published_at, fetched_at, category, raw_excerpt` (+ `default_priority`,
@@ -63,7 +64,7 @@ changes (new change note, new bill stage, new CSV), so updates of the same page 
 ## State (branch `state`)
 `seen_items.json` (processed ids, pruned after 120 days) · `source_health.json` (consecutive
 failures per source) · `sponsors/workers.tsv` + `meta.json` · `last_run.json`.
-An item is marked processed only when triage dropped it or it was written to Notion, so failures
+An item is marked processed only when triage dropped it or it was written to the Ideas sheet, so failures
 are retried the next day. Items beyond the per-run caps also stay new.
 
 ## Errors
@@ -85,7 +86,7 @@ python3 -m scripts.run_pipeline collect --offline --now 2026-12-10T06:45:00Z
 Tests never touch the network (fixtures in `tests/fixtures/`, a socket guard fails any real call).
 Real collect without touching the repo: `AA_DATA_DIR=/tmp/aa/data AA_STATE_DIR=/tmp/aa/state python3 -m scripts.run_pipeline collect`.
 
-In Claude Code: "Run the dry-run skill" runs everything except Notion writes and the state push.
+In Claude Code: "Run the dry-run skill" runs everything except Google Sheets writes and the state push.
 
 ### `/loop` while tuning prompts
 `/loop` is for development only (it dies with the session). Useful patterns:
