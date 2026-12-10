@@ -63,10 +63,10 @@ _DESC_RE = re.compile(r'(?is)<meta[^>]+name=["\']description["\'][^>]+content=["
 
 
 def fetch_manual_inbox(source: dict, ctx) -> list[Item]:
-    """Links a human pasted into Notion "Link Inbox".
+    """Links a human pasted into the Google Sheet "Link Inbox" tab.
 
     The daily-run skill writes them to data/raw/manual_inbox.json as
-    [{"url": ..., "note": ..., "notion_page_id": ...}]. Each URL is fetched once (no crawling).
+    [{"url": ..., "note": ..., "inbox_row": ...}] (built by `scripts.sheets_rows inbox`). Each URL is fetched once (no crawling).
     A page that refuses automated access still becomes an item, built from the human's note.
     """
     rows = read_json(ctx.data_dir / "raw" / "manual_inbox.json", []) or []
@@ -92,7 +92,7 @@ def fetch_manual_inbox(source: dict, ctx) -> list[Item]:
         item = Item.build(
             src, title=title or note or url, url=url, published_at=None, fetched_at=ctx.now_iso,
             excerpt=(f"[Human note] {note}\n" if note else "") + excerpt, version="manual",
-            extra={"manual_domain": domain, "notion_page_id": row.get("notion_page_id"),
+            extra={"manual_domain": domain, "inbox_row": row.get("inbox_row"),
                    "note": note, "fetch_error": error},
         )
         item.source = f"manual:{domain}"

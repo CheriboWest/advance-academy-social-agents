@@ -4,13 +4,15 @@ timezone: Europe/London
 
 # Morning brief
 brief_language: en          # en | vi
-max_brief_items: 8          # hard cap (Critical items are always included, even above the cap)
-min_brief_items: 5          # show at least this many if available
+max_brief_items: 5          # hard cap (Critical items are always included, even above the cap)
+min_brief_items: 3          # show at least this many if available
 
-# Volume / usage control
+# Volume / usage control ("cheapest" profile: Haiku analysts, Sonnet fact-checker,
+# 4 analyses and 1 fact-check round per run; raise these for deeper coverage)
 lookback_days: 7            # items published earlier than this are never treated as new
-max_new_items: 40           # cap on items passed to triage per run (rest stay "new" for tomorrow)
-max_items_per_run: 15       # cap on items analysed by subagents per run
+max_new_items: 30           # cap on items passed to triage per run (rest stay "new" for tomorrow)
+max_items_per_run: 4        # cap on items analysed by subagents per run
+fact_check_rounds: 1        # 1 = check once; failing items are kept as "Needs verification" (2 = one revision)
 seen_retention_days: 120    # prune processed ids older than this
 
 # Delivery. task_notification = the scheduled task's own notification (final message). Always on.
@@ -46,16 +48,17 @@ official_domains:
   - hansard.parliament.uk
   - www.ons.gov.uk
 
-# Notion (filled in once the databases exist; see .claude/skills/notion-sync/SKILL.md)
-notion:
-  workspace: "Advance Academy"
-  # Container: the "Content AI Agents" wiki home page (databases are created inline in it)
-  parent_page: "https://app.notion.com/p/b65e359b2ba641399df479473784da8e"
-  ideas_data_source: ""     # collection://... (filled after the databases are created)
-  agent_log_data_source: ""
-  link_inbox_data_source: ""
+# Review desk: ONE tab in the team's Google Sheet (see .claude/skills/sheets-sync/SKILL.md).
+# The agent never reads or writes any other tab or file; .claude/hooks/guard_rules.py reads
+# spreadsheet_id / tab / sheet_id from here and blocks everything else.
+sheets:
+  spreadsheet_url: "https://docs.google.com/spreadsheets/d/1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys/edit"
+  spreadsheet_id: "1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys"   # "Tool tracking table (Official)"
+  tab: "Content AI Agent"   # column layout fixed in scripts/sheets_rows.py
+  sheet_id: 1012050853      # numeric id of that tab (#gid= in its URL)
   owner_name: "Vi Dao Nguyen Tuong"   # the Owner; only they approve Immigration ideas
-  owner_user_id: "8ac96c3e-fe0b-426c-8e34-164b76b46ec0"
+  owner_aliases: ["Vi"]               # values of the "Approved by" dropdown that mean the Owner
+  stale_review_days: 3
 
 # Content mix targets (Phase 2 placeholder: no data yet, not used for scoring in Phase 1)
 content_mix:

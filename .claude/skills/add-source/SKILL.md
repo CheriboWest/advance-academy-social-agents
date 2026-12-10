@@ -10,7 +10,7 @@ Find an official machine-readable endpoint: RSS/Atom (`<link rel="alternate" typ
 on the homepage), a documented API, or GOV.UK (`https://www.gov.uk/api/content/<path>`,
 `https://www.gov.uk/api/search.json?filter_organisations=<slug>`, `<org page>.atom`). Test it with a
 one-off fetch in a dev session. If there is none, or it returns 403 to automated clients, add it as
-`type: manual` (the team pastes links into the Notion Link Inbox). Never scrape LinkedIn or
+`type: manual` (the team pastes links into the 'Content AI Agent' tab: Item ID empty, URL in Sources). Never scrape LinkedIn or
 employer career pages.
 
 ## 1. Existing type? Only edit `config/sources.yaml`

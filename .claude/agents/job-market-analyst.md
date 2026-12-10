@@ -2,7 +2,7 @@
 name: job-market-analyst
 description: Analyses ONE UK job-market / graduate-recruitment item (ONS release, manual link about graduate hiring, salaries, sectors) for Advance Academy and writes data/analysis/<id>.json. Also revises its analysis when given fact-checker issues.
 tools: Read, Write, WebFetch
-model: sonnet
+model: haiku
 skills: score-idea
 ---
 

@@ -2,7 +2,7 @@
 name: immigration-analyst
 description: Analyses ONE UK immigration item (rule change, Home Office/UKVI update, sponsor register diff, Parliament item) for Advance Academy, using official sources only, and writes data/analysis/<id>.json. Also revises its analysis when given fact-checker issues.
 tools: Read, Write, WebFetch, Grep
-model: opus
+model: haiku
 skills: score-idea
 ---
 

@@ -6,7 +6,7 @@ state/ is a separate shallow clone of that branch (gitignored in the main checko
     python -m scripts.state_io pull [--dry-run]     start a run: clean data/, clone state, write run_status
     python -m scripts.state_io commit [--dry-run] [--health-only]
                                                      apply staged updates, commit, push; ends the run
-    python -m scripts.state_io mark <flag>           set a run_status flag (notion_written, agent_log_written, ...)
+    python -m scripts.state_io mark <flag>           set a run_status flag (ideas_written, sheets_failed, failed, ...)
     python -m scripts.state_io status                print run_status.json
 
 Nothing else (and never Claude directly) pushes: the push target is fixed to the state branch.
@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 from . import common
@@ -140,8 +141,7 @@ def pull(dry_run: bool = False) -> dict:
         "first_run": not existed or not (sd / "seen_items.json").exists(),
         "state_pulled": True,
         "collected": False,
-        "notion_written": False,
-        "agent_log_written": False,
+        "ideas_written": False,
         "state_pushed": False,
         "warnings": [],
     }
@@ -152,14 +152,14 @@ def pull(dry_run: bool = False) -> dict:
 
 # ---------------------------------------------------------------- commit
 def _processed_ids() -> dict[str, dict]:
-    """Ids that are done: dropped by triage, or written to Notion."""
+    """Ids that are done: dropped by triage, or written to the Ideas sheet."""
     items = {i["id"]: i for i in read_json(data_dir() / "new_items.json", []) or []}
     done: dict[str, dict] = {}
     triage = read_json(data_dir() / "triage.json", {}) or {}
     for entry in triage.get("drop", []):
         iid = entry["id"] if isinstance(entry, dict) else entry
         done[iid] = {"outcome": "dropped"}
-    written = read_json(data_dir() / "notion_written.json", {}) or {}
+    written = read_json(data_dir() / "ideas_written.json", {}) or {}
     for iid in written.get("written", []):
         done[iid] = {"outcome": "written"}
     now = iso(utc_now())
@@ -204,7 +204,40 @@ def apply_updates(health_only: bool) -> list[str]:
         "counts": report.get("counts", {}), "failed_sources": report.get("failed_sources", []),
     })
     changed.append("last_run.json")
+    append_run_log(sd / "run_log.jsonl", run_log_entry(dd, status, report, health_only))
+    changed.append("run_log.jsonl")
     return changed
+
+
+def run_log_entry(dd: Path, status: dict, report: dict, health_only: bool) -> dict:
+    """One line per run (replaces a log table in the review sheet)."""
+    scored = read_json(dd / "scored.json", []) or []
+    written = (read_json(dd / "ideas_written.json", {}) or {}).get("written", [])
+    failed_sources = report.get("failed_sources", [])
+    if status.get("failed") or health_only:
+        outcome = "Failed"
+    elif failed_sources or len(written) < len(scored):
+        outcome = "Partial"
+    else:
+        outcome = "Success"
+    now = utc_now()
+    started = status.get("started_at")
+    try:
+        duration = round((now - datetime.fromisoformat(started.replace("Z", "+00:00"))).total_seconds())
+    except (AttributeError, ValueError):
+        duration = None
+    counts = report.get("counts", {})
+    return {"run_id": status.get("run_id"), "mode": status.get("mode"), "status": outcome,
+            "finished_at": iso(now), "duration_s": duration, "fetched": counts.get("fetched"),
+            "new": counts.get("new"), "analysed": len(scored), "written": len(written),
+            "failed_sources": failed_sources,
+            "errors": list(status.get("notes") or []) + list(status.get("warnings") or [])}
+
+
+def append_run_log(path: Path, entry: dict, keep: int = 400) -> None:
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    lines.append(json.dumps(entry, ensure_ascii=False))
+    path.write_text("\n".join(lines[-keep:]) + "\n", encoding="utf-8")
 
 
 def push(sd: Path, branch: str, fallback: str | None, attempts: int = 4) -> tuple[str, list[str]]:
@@ -269,7 +302,7 @@ def commit(dry_run: bool = False, health_only: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------- cli
-ALLOWED_FLAGS = {"notion_written", "agent_log_written", "agent_log_failed", "brief_sent", "failed"}
+ALLOWED_FLAGS = {"ideas_written", "sheets_failed", "brief_sent", "failed"}
 
 
 def main(argv: list[str] | None = None) -> int:

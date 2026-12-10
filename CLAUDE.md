@@ -2,7 +2,7 @@
 
 Daily agent that collects UK immigration and graduate job-market news, analyses it for
 Advance Academy (career coaching for international, mostly Vietnamese, students in the UK),
-writes ideas into Notion for human approval, and sends a morning brief.
+writes ideas into one tab ('Content AI Agent') of the team's Google Sheet for human approval, and sends a morning brief.
 
 - **Daily automated run:** use the `daily-run` skill (the scheduled task prompt is just
   "Run the daily-run skill."). **Testing without side effects:** `dry-run` skill.
@@ -13,11 +13,13 @@ writes ideas into Notion for human approval, and sends a morning brief.
   — do not build it unless asked.
 
 ## Hard rules (also enforced by `.claude/hooks/guard_rules.py`)
-1. Never set a Notion `Status` to Approved; never fill `Approved by` / `Approved at`.
+1. Never write `Approved` in the review sheet; never fill `Approved by` / `Approved at`; only
+   `scripts/sheets_rows.py` decides which ranges are written (sheets-sync skill). Never read or
+   write any other tab or spreadsheet.
 2. Never publish or schedule posts on any social platform.
 3. Immigration analysis: official sources only (gov.uk, legislation.gov.uk, parliament.uk); every
    claim has a source URL and a verbatim quote. Unsure → "Needs verification" (keep the item).
-4. Immigration ideas are approved by the Owner only (`Requires owner approval` in Notion).
+4. Immigration ideas are approved by the Owner only (`Requires owner approval` column).
 5. State is pushed only by `python3 -m scripts.state_io commit`, to the `state` branch. Never push
    to main.
 6. During a run (`data/.run_active` exists) write only under `data/`; don't edit code, config,
@@ -29,7 +31,7 @@ writes ideas into Notion for human approval, and sends a morning brief.
 - `config/` sources, scoring weights, settings · `prompts/` output templates
 - `.claude/` skills, agents (triage / immigration-analyst / job-market-analyst / fact-checker), hooks
 - `state/` = clone of branch `state` (gitignored) · `data/` = per-run scratch (gitignored)
-- `docs/` Notion manual setup, Phase 2 design
+- `docs/` Google Sheets manual setup, Phase 2 design
 
 ## Dev
 ```
