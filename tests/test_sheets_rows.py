@@ -121,6 +121,7 @@ def test_agent_values_columns():
     assert row["Key quote"].startswith('"quote"')
     assert row["Suggested format / platforms"] == "Reel | TikTok (VI), FB Page (VI)"
     assert "## Claims" in row["Analysis"] and "Verified" in row["Analysis"]
+    assert "effective date: 2027-01-01" in row["Analysis"]
 
 
 def test_review_counts():

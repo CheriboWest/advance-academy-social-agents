@@ -164,6 +164,15 @@ def _get(rows: list[list], i: int, j: int = 0) -> str:
 
 
 # ---------------------------------------------------------------- ideas
+def _plain(v) -> str:
+    """Text for inside a longer cell (the whole cell is protected by cell() afterwards)."""
+    if isinstance(v, (list, tuple)):
+        return ", ".join(str(x) for x in v if x not in (None, ""))
+    if isinstance(v, dict):
+        return json.dumps(v, ensure_ascii=False)
+    return str(v)
+
+
 def analysis_text(a: dict) -> str:
     lines = []
     for section in ("immigration", "job_market"):
@@ -172,7 +181,7 @@ def analysis_text(a: dict) -> str:
             lines.append(f"## {section.replace('_', ' ').title()}")
             for k, v in block.items():
                 if v not in (None, "", []):
-                    lines.append(f"- {k.replace('_', ' ')}: {cell(v)}")
+                    lines.append(f"- {k.replace('_', ' ')}: {_plain(v)}")
     claims = a.get("claims") or []
     if claims:
         lines.append("## Claims")
@@ -188,7 +197,7 @@ def analysis_text(a: dict) -> str:
     for issue in ver.get("issues") or []:
         lines.append(f"- issue: {issue}")
     for qc in a.get("quote_checks") or []:
-        lines.append(f"- quote check: {cell(qc)}")
+        lines.append(f"- quote check: {_plain(qc)}")
     return "\n".join(lines)
 
 

@@ -53,7 +53,7 @@ sheets:
   spreadsheet_url: "https://docs.google.com/spreadsheets/d/1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys/edit"
   spreadsheet_id: "1SqSXtCKLPk6a20tf7iOECZ7LqTwc8NVYeA3fj8CFGys"   # "Tool tracking table (Official)"
   tab: "Content AI Agent"   # column layout fixed in scripts/sheets_rows.py
-  sheet_id: null            # numeric id of that tab (filled in after it is created)
+  sheet_id: 1012050853      # numeric id of that tab (#gid= in its URL)
   owner_name: "Vi Dao Nguyen Tuong"   # the Owner; only they approve Immigration ideas
   owner_aliases: ["Vi"]               # values of the "Approved by" dropdown that mean the Owner
   stale_review_days: 3
