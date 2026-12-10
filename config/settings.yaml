@@ -48,11 +48,14 @@ official_domains:
 
 # Notion (filled in once the databases exist; see .claude/skills/notion-sync/SKILL.md)
 notion:
-  parent_page: "Content AI Agent"
-  ideas_data_source: ""     # Notion data source / database id or URL
+  workspace: "Advance Academy"
+  # Container: the "Content AI Agents" wiki home page (databases are created inline in it)
+  parent_page: "https://app.notion.com/p/b65e359b2ba641399df479473784da8e"
+  ideas_data_source: ""     # collection://... (filled after the databases are created)
   agent_log_data_source: ""
   link_inbox_data_source: ""
-  owner_name: ""            # the Owner (boss) as shown in Notion; only they approve Immigration ideas
+  owner_name: "Vi Dao Nguyen Tuong"   # the Owner; only they approve Immigration ideas
+  owner_user_id: "8ac96c3e-fe0b-426c-8e34-164b76b46ec0"
 
 # Content mix targets (Phase 2 placeholder: no data yet, not used for scoring in Phase 1)
 content_mix:
