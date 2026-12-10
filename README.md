@@ -5,8 +5,8 @@ this repo and runs the `daily-run` skill:
 
 ```
 state_io pull ─► collect (Python: fetch → normalize → prefilter → dedupe)
-   ─► triage (haiku) ─► analysts in parallel (opus: immigration · sonnet: job market)
-   ─► verify_quotes (Python) ─► fact-checker (sonnet, claims only) ⟲ max 2 rounds
+   ─► triage (haiku) ─► analysts in parallel (haiku; max 4 items/run)
+   ─► verify_quotes (Python) ─► fact-checker (sonnet, claims only) ⟲ fact_check_rounds (1)
    ─► finalize (Python: weighted score, priority, top 5–8)
    ─► Google Sheets, one tab 'Content AI Agent' in the team file: ideas (Status = New), pasted links
    ─► morning brief (+ urgent alert if Critical) ─► state_io commit (push branch `state`)

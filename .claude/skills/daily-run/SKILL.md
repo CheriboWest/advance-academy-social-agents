@@ -34,14 +34,14 @@ from official sources only, with link + verbatim quote; uncertain → "Needs ver
    returns ≤3 lines. Do not read the analysis files yourself. Items beyond the cap are simply not
    analysed (they stay new for tomorrow) — mention the number in the brief.
 
-6. **Verify (max 2 rounds per item).**
+6. **Verify (at most `fact_check_rounds` rounds per item, from settings; default 1).**
    - `python3 -m scripts.verify_quotes` (automatic verbatim check, updates the analysis files).
    - For each analysed id, in parallel batches of ≤5: get `python3 -m scripts.run_pipeline claims <id>`
      and give **only that JSON** to a `fact-checker` agent. Never pass the analyst's reasoning.
    - `pass: true` → `python3 -m scripts.run_pipeline set-verification <id> Verified --rounds <n>`.
-   - `pass: false` and round 1 → send the issues to the same analyst type: "Revise item <id>.
-     Fact-checker issues: <issues JSON>", re-run verify_quotes, then fact-check again (round 2).
-   - Still failing after round 2 → `set-verification <id> "Needs verification" --rounds 2 --issue "<short>"`.
+   - `pass: false`, round < `fact_check_rounds` → send the issues to the same analyst type: "Revise item <id>.
+     Fact-checker issues: <issues JSON>", re-run verify_quotes, then fact-check again.
+   - Still failing in the last round → `set-verification <id> "Needs verification" --rounds <n> --issue "<short>"`.
      Keep the item; it still goes to the review sheet and may appear in the brief with that label.
 
 7. **Finalize.** `python3 -m scripts.run_pipeline finalize` → `data/scored.json`,
@@ -82,5 +82,5 @@ committed) — resolve it instead of retrying blindly.
 - Read only: command stdout, `data/triage.json`, `data/brief_input.json`. Never `data/raw/*`,
   `data/new_items.json` in full, or analysis files.
 - Subagents return ≤3 lines; details stay in `data/`.
-- One triage call per run; at most `max_items_per_run` analyses; at most 2 fact-check rounds.
+- One triage call per run; at most `max_items_per_run` analyses; at most `fact_check_rounds` fact-check rounds.
 - Do not edit code, config, prompts or `.claude/` during a run (hook-enforced).

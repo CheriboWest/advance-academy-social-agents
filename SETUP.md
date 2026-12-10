@@ -80,7 +80,10 @@ did, add that exact tool to `permissions.allow` in `.claude/settings.json` (keep
 ## 5. Scheduled task (1 min)
 claude.ai/code → Scheduled (Routines) → New:
 - Repository: this repo · Environment: the one from step 2 · New session each run
-- Schedule: `CRON_TZ=Europe/London 45 6 * * *` (06:45 UK time, daily, DST-safe)
+- Schedule: `CRON_TZ=Europe/London 45 6 * * 1-5` (06:45 UK time, Monday–Friday, DST-safe; Monday
+  also picks up weekend items thanks to the 7-day window)
+- Model: **Sonnet** (the main session only orchestrates and writes the brief; subagent models are
+  fixed in `.claude/agents/`: triage, analysts = Haiku, fact-checker = Sonnet)
 - Prompt: `Run the daily-run skill.`
 - Connectors: Google Sheets (+ Slack if used) · Notifications: push on
 - Permission mode: Auto if available

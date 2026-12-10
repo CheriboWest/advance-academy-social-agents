@@ -4,13 +4,15 @@ timezone: Europe/London
 
 # Morning brief
 brief_language: en          # en | vi
-max_brief_items: 8          # hard cap (Critical items are always included, even above the cap)
-min_brief_items: 5          # show at least this many if available
+max_brief_items: 5          # hard cap (Critical items are always included, even above the cap)
+min_brief_items: 3          # show at least this many if available
 
-# Volume / usage control
+# Volume / usage control ("cheapest" profile: Haiku analysts, Sonnet fact-checker,
+# 4 analyses and 1 fact-check round per run; raise these for deeper coverage)
 lookback_days: 7            # items published earlier than this are never treated as new
-max_new_items: 40           # cap on items passed to triage per run (rest stay "new" for tomorrow)
-max_items_per_run: 15       # cap on items analysed by subagents per run
+max_new_items: 30           # cap on items passed to triage per run (rest stay "new" for tomorrow)
+max_items_per_run: 4        # cap on items analysed by subagents per run
+fact_check_rounds: 1        # 1 = check once; failing items are kept as "Needs verification" (2 = one revision)
 seen_retention_days: 120    # prune processed ids older than this
 
 # Delivery. task_notification = the scheduled task's own notification (final message). Always on.
