@@ -44,7 +44,10 @@
       "mcp__claude_ai_Notion__notion-update-page"
     ],
     "deny": [
-      "Bash(git push:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin master:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
       "Bash(git checkout main:*)",
       "Bash(git reset --hard:*)",
       "Bash(git branch -D:*)",
