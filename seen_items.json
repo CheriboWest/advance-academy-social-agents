@@ -1,0 +1,110 @@
+{
+  "7135e270f4cbb479": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/visit-guidance"
+  },
+  "39967428b90c956a": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_immigration_rules",
+    "url": "https://www.gov.uk/guidance/immigration-rules"
+  },
+  "063525e9fad6304b": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-v-visitor"
+  },
+  "a449eab7505e4873": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/news/uk-suspends-eritrean-visit-visas-in-first-of-its-kind-action"
+  },
+  "d90138c3928fcad5": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/collections/immigration-rules-statement-of-changes"
+  },
+  "fd3ea0cb93f3a153": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/statistics/announcements/monthly-entry-clearance-visa-applications-december-2026"
+  },
+  "36e33379a824ba12": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/application-for-registration-as-a-british-citizen-form-ard"
+  },
+  "bb75ce3b4422c7d4": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/guidance/using-the-eu-exit-id-document-check-app"
+  },
+  "2b2b4f90003dcf71": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/request-copies-of-your-personal-immigration-and-borders-information"
+  },
+  "9742130125d0a17a": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-bota-guidance"
+  },
+  "b49572f909626da1": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/application-to-register-as-british-citizen-form-em"
+  },
+  "799123b14b11d23b": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_immigration_rules",
+    "url": "https://www.gov.uk/guidance/immigration-rules"
+  },
+  "1d6e5ff3b6c46c92": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/become-a-british-citizen-by-naturalisation-form-an"
+  },
+  "5ef415e68180ff1d": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/apply-by-post-for-british-citizenship-as-a-person-of-chagossian-descent-form-biot"
+  },
+  "1d32e7d01df31d67": {
+    "outcome": "written",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/first-phase-of-the-earned-settlement-framework-impact-assessment"
+  },
+  "c81e30b2f195a3b0": {
+    "outcome": "written",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_statements_of_changes",
+    "url": "https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-791-10-december-2026"
+  },
+  "a6679287082b3ba4": {
+    "outcome": "written",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/ukrainian-nationals-in-the-uk-visa-support"
+  },
+  "d64d76969bd395d7": {
+    "outcome": "written",
+    "first_seen": "2026-12-11T06:50:59Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/support-for-family-members-of-british-nationals-in-ukraine-and-ukrainian-nationals-in-ukraine-and-the-uk"
+  }
+}
