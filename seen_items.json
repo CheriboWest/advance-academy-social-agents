@@ -106,5 +106,53 @@
     "first_seen": "2026-12-11T06:50:59Z",
     "source": "govuk_home_office",
     "url": "https://www.gov.uk/guidance/support-for-family-members-of-british-nationals-in-ukraine-and-ukrainian-nationals-in-ukraine-and-the-uk"
+  },
+  "682abfc927e9e668": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/overseas-domestic-workers-supporting-documents"
+  },
+  "b07f296dcd6b9ba9": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/immigration-rules-archive-9-december-2026-to-9-december-2026"
+  },
+  "adcaf1257cc53c20": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/returns-preparation"
+  },
+  "1c927f3890d41632": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/transit-guidance"
+  },
+  "e1620cab0d259b11": {
+    "outcome": "written",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/first-phase-of-the-earned-settlement-framework-impact-assessment"
+  },
+  "d9facf72edf9c216": {
+    "outcome": "written",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/visa-penalties-changes-to-the-uk-visa-system"
+  },
+  "0c2b2c07f638a41a": {
+    "outcome": "written",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "7605def962679c02": {
+    "outcome": "written",
+    "first_seen": "2026-12-14T06:51:16Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
   }
 }
