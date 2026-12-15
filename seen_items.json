@@ -154,5 +154,41 @@
     "first_seen": "2026-12-14T06:51:16Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "9ecfe5f12d9a4b9c": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-15T06:53:01Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/live-facial-recognition-deployment-records"
+  },
+  "ee6ffa9deccbf15f": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-15T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-mn1-guidance"
+  },
+  "b5c7a3eb8599a5a3": {
+    "outcome": "written",
+    "first_seen": "2026-12-15T06:53:01Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/eu-settlement-scheme-caseworker-guidance"
+  },
+  "00ad121915d93607": {
+    "outcome": "written",
+    "first_seen": "2026-12-15T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-an-guidance"
+  },
+  "d0081f944684e1b3": {
+    "outcome": "written",
+    "first_seen": "2026-12-15T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt"
+  },
+  "04e7782605c7e43a": {
+    "outcome": "written",
+    "first_seen": "2026-12-15T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/global-talent-appendix-w-workers"
   }
 }
