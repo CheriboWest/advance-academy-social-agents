@@ -9,7 +9,9 @@ Run the `daily-run` skill in **dry-run mode**:
 
 - Start with `python3 -m scripts.state_io pull --dry-run` (reads real state, so dedupe is realistic).
 - Skip every step marked *[live only]*: no Google Sheets writes, no
-  Slack/Gmail delivery. Reading the agent's tab (pasted links, review counts) is allowed.
+  Slack/Gmail delivery. Reading the agent's tabs (pasted links, review counts, approved ideas,
+  calendar) is allowed. Content packages are written to `data/content/` and the calendar rows are
+  built (`data/calendar_ops.json`) but not written; show their count in the brief.
 - End with `python3 -m scripts.state_io commit --dry-run` (prints what would be saved; pushes nothing).
 - Print `data/brief.md` as the final message, prefixed with `[DRY RUN – nothing written]`.
 

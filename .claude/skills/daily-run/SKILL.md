@@ -1,6 +1,6 @@
 ---
 name: daily-run
-description: The daily unattended run of the Advance Academy content agent (collect → triage → analyse → fact-check → score → Google Sheets → morning brief → save state). Use when the scheduled task says "Run the daily-run skill", or when asked to run today's pipeline for real. For a test without side effects use the dry-run skill.
+description: The daily unattended run of the Advance Academy content agent (collect → triage → analyse → fact-check → score → Google Sheets → content for approved ideas → morning brief → save state). Use when the scheduled task says "Run the daily-run skill", or when asked to run today's pipeline for real. For a test without side effects use the dry-run skill.
 ---
 
 # Daily run
@@ -52,7 +52,18 @@ from official sources only, with link + verbatim quote; uncertain → "Needs ver
    rows, write `data/ideas_written.json`), then procedure C (review status counts;
    dry-run may also run C, it only reads). A failure here is not fatal: note it and continue.
 
-9. **Brief.** Read `data/brief_input.json` and write the brief using `prompts/daily_brief.md`, in
+8b. **Content for approved ideas (Phase 2)** *[live and dry-run, except the write]*. Runs even when
+   `counts.new` was 0. With `sheets-sync`: procedure D → `data/approved_ideas.json`. For each idea id
+   in it, launch `content-writer` agents **in parallel, at most 5 per message**: "Write content for
+   idea <id>." Then for each id `python3 -m scripts.content_rows check <id>`; if `ok` is false, send
+   the errors once to a content-writer: "Revise content for idea <id>. Check errors: <errors JSON>",
+   then check again. Still failing → keep it (the row is written as Drafting with the errors in
+   Notes). Then procedure F *[live only]* and procedure G (reads only; dry-run too). Do not read the
+   content files yourself. Any failure here is not fatal: note it and continue.
+
+9. **Brief.** Read `data/brief_input.json` (and, if they exist, `data/approved_ideas.json`,
+   `data/calendar_ops.json`, `data/calendar_written.json`, `data/content_due.json`) and write the
+   brief using `prompts/daily_brief.md`, in
    `brief_language`. If `critical` is non-empty, also write the urgent alert from
    `prompts/urgent_alert.md`. Save both to `data/brief.md` (alert first). If
    `settings.delivery.slack.enabled` / `gmail_draft.enabled` is true and the connector is

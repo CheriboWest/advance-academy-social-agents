@@ -302,3 +302,76 @@ def test_stop_does_not_loop(tmp_path):
     assert code == 0
     st = json.loads((tmp_path / "data" / "run_status.json").read_text())
     assert any("unfinished run" in w for w in st["warnings"])
+
+
+# ------------------------------------------------------------- Content Calendar (Phase 2, second tab)
+C = "'Content Calendar'!"
+
+
+def calendar_project(tmp_path, cal_id="456"):
+    (tmp_path / "config").mkdir(exist_ok=True)
+    (tmp_path / "config" / "settings.yaml").write_text(
+        "timezone: Europe/London\nsheets:\n"
+        f'  spreadsheet_id: "{SID}"\n  tab: "Content AI Agent"\n  sheet_id: 123\n'
+        f'  calendar_tab: "Content Calendar"\n  calendar_sheet_id: {cal_id}\n  owner_name: Vi\n\n'
+        "content:\n  enabled: true\n")
+    return tmp_path
+
+
+def cal_row(status):
+    return ["id:fb-page-vi", "id", "run", "t", "FB Page (VI)", "VI", "Post", "text", "#a", "https://www.gov.uk/x",
+            "OK", "", "'2026-12-20", status]
+
+
+@pytest.mark.parametrize("tool,tool_input", [
+    ("get_values", {"range": C + "A1:M"}),
+    ("get_values", {"range": C + "A1:Q"}),
+    ("update_values", {"range": C + "A5:N6", "values": [cal_row("Drafting"), cal_row("Ready for review")]}),
+    ("update_values", {"range": C + "A1:Q1", "values": [["Content ID", "...", "Published URL"]]}),
+    ("update_values", {"range": C + "A5:M5", "values": [cal_row("x")[:13]]}),
+    ("update_spreadsheet", {"requests": [{"addFilterView": {"filter": {"title": "Lịch đăng", "range": {"sheetId": 456}}}}]}),
+])
+def test_calendar_allowed(tmp_path, tool, tool_input):
+    assert sguard(tool, tool_input, calendar_project(tmp_path))[0] == 0, (tool, tool_input)
+
+
+@pytest.mark.parametrize("tool_input", [
+    {"range": C + "A5:N5", "values": [cal_row("Published")]},
+    {"range": C + "A5:N5", "values": [cal_row("Scheduled")]},
+    {"range": C + "N5", "values": [["Approved"]]},
+    {"range": C + "N5"},
+    {"range": C + "O5", "values": [["Vi"]]},
+    {"range": C + "P5:Q5", "values": [["2026-12-20", "https://tiktok.com/x"]]},
+    {"range": C + "A5:Q5", "values": [cal_row("Drafting") + ["Vi", "", ""]]},
+    {"range": "'Content Calendar'", "values": [["x"]]},
+])
+def test_calendar_human_columns_blocked(tmp_path, tool_input):
+    code, err = sguard("update_values", tool_input, calendar_project(tmp_path))
+    assert code == 2, tool_input
+
+
+def test_calendar_other_tabs_and_ids_still_blocked(tmp_path):
+    calendar_project(tmp_path)
+    assert sguard("get_values", {"range": "'Content Calendar 2'!A1"}, tmp_path)[0] == 2
+    assert sguard("update_spreadsheet", {"requests": [{"repeatCell": {"range": {"sheetId": 789}}}]}, tmp_path)[0] == 2
+    assert sguard("update_spreadsheet", {"requests": [{"addSheet": {"properties": {"title": "Library"}}}]},
+                  tmp_path)[0] == 2
+
+
+def test_calendar_tab_add_before_id_known(tmp_path):
+    calendar_project(tmp_path, cal_id="null")
+    ok = {"requests": [{"addSheet": {"properties": {"title": "Content Calendar"}}}]}
+    assert sguard("update_spreadsheet", ok, tmp_path)[0] == 0
+    assert sguard("update_spreadsheet", {"requests": [{"repeatCell": {"range": {"sheetId": 456}}}]}, tmp_path)[0] == 2
+
+
+def test_calendar_tab_unknown_without_config(tmp_path):
+    sheets_project(tmp_path)   # no calendar_tab configured
+    assert sguard("get_values", {"range": C + "A1:M"}, tmp_path)[0] == 2
+
+
+def test_hook_reads_real_calendar_config():
+    spec = __import__("importlib.util").util.spec_from_file_location("g", GUARD)
+    g = __import__("importlib.util").util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    assert g.sheets_config(ROOT)["calendar_tab"] == "Content Calendar"
