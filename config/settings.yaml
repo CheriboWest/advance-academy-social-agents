@@ -61,7 +61,7 @@ sheets:
   stale_review_days: 3
   # Phase 2: the agent's second tab (one row per platform post). Layout in scripts/content_rows.py.
   calendar_tab: "Content Calendar"
-  calendar_sheet_id: null   # numeric id of that tab, filled in after setup (sheets-sync procedure E)
+  calendar_sheet_id: 703244828   # numeric id of that tab (#gid= in its URL)
 
 # Content mix targets (placeholder: no data yet, not used)
 content_mix:
