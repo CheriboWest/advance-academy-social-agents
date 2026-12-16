@@ -190,5 +190,83 @@
     "first_seen": "2026-12-15T06:53:01Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/global-talent-appendix-w-workers"
+  },
+  "5c7d991b508f0eff": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-bos-guidance"
+  },
+  "230d9d6c39239707": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/gender-pay-gap-2026"
+  },
+  "e9e537867815ecd3": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/home-office-spending-over-25000-2026"
+  },
+  "6e24bbde62028de1": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/detainee-custody-officer-training-in-ircs-and-pdas"
+  },
+  "564b0d9c0311b23b": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/guidance/support-for-family-members-of-british-nationals-in-ukraine-and-ukrainian-nationals-in-ukraine-and-the-uk"
+  },
+  "25127bedb1883fa2": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "ons_release_calendar",
+    "url": "https://www.ons.gov.uk/releases/uklabourmarketstatisticsquarterlyqualityassessmentdecember2026"
+  },
+  "9bf65a91f34c35dc": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "ons_release_calendar",
+    "url": "https://www.ons.gov.uk/releases/labourmarketstatisticstimeseriesdecember2026"
+  },
+  "0c6343ce8b455244": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "ons_release_calendar",
+    "url": "https://www.ons.gov.uk/releases/publicsectoremploymentukseptember2026"
+  },
+  "63ff4c6251cea66c": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "ons_release_calendar",
+    "url": "https://www.ons.gov.uk/releases/publicsectoremploymentukseptember2026timeseries"
+  },
+  "8f9c34a8b4dbf9b6": {
+    "outcome": "written",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_statements_of_changes",
+    "url": "https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-791-10-december-2026"
+  },
+  "f3500c4f3b8793a1": {
+    "outcome": "written",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/research-with-inbound-youth-mobility-scheme-yms-visa-holders"
+  },
+  "cff2ee4b364bb470": {
+    "outcome": "written",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "163d956b172b4b09": {
+    "outcome": "written",
+    "first_seen": "2026-12-16T06:53:40Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/common-travel-area"
   }
 }

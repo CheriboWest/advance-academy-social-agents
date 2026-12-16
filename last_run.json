@@ -1,16 +1,16 @@
 {
-  "run_id": "2026-12-15",
+  "run_id": "2026-12-16",
   "rerun": 0,
   "mode": "live",
-  "finished_at": "2026-12-15T06:53:01Z",
+  "finished_at": "2026-12-16T06:53:40Z",
   "health_only": false,
   "counts": {
     "fetched": 1496,
-    "after_filter": 1463,
-    "new": 13,
-    "sent_to_triage": 13,
+    "after_filter": 1466,
+    "new": 24,
+    "sent_to_triage": 24,
     "deferred": 0,
-    "immigration_new": 13
+    "immigration_new": 17
   },
   "failed_sources": [
     "parliament_bills_immigration",
