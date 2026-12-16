@@ -2,10 +2,13 @@
 """PreToolUse guard: enforces the hard rules in code, not only in prompts.
 
 Blocks (exit code 2, reason on stderr -> shown to Claude):
-  1. Review desk (Google Sheets, ONE tab of the team's file, from config/settings.yaml → sheets):
+  1. Review desk (Google Sheets, the agent's TWO tabs of the team's file, from
+     config/settings.yaml → sheets: `tab` = ideas, `calendar_tab` = Content Calendar):
      any call on another spreadsheet, or reading/writing any other tab; any write of the value
-     "Approved"; any write to the human-only columns (Approved by / Approved at / Planned publish
-     date), or to Requires owner approval / Status except creating a row with Status = New; any
+     "Approved"; in the ideas tab any write to the human-only columns (Approved by / Approved at /
+     Planned publish date), or to Requires owner approval / Status except creating a row with
+     Status = New; in the calendar tab any write to Owner / Publish date / Published URL, or a
+     Status other than Drafting / Ready for review (never Scheduled / Published); any
      delete/clear/copy; any structural change (formulas, dimensions, batch requests) during a run.
      Notion (kept in case the desk moves back): writes setting Status = Approved or filling
      Approved by / at; tools that delete, move, restore, archive or trash content.
@@ -35,6 +38,10 @@ SHEETS_VALUES_RE = re.compile(r"(update|append|write|batch_?update)_?values?$", 
 IDEAS_STATUS_COL = 25        # Z; Y (24) = Requires owner approval
 IDEAS_FIRST_GUARDED_COL = 24  # Y..Z writable only when creating a row with Status = New
 IDEAS_LAST_COL = 28          # AC; AA..AC are human-only
+# Must match scripts/content_rows.py (Content Calendar tab).
+CAL_STATUS_COL = 13          # N; written only on create, Drafting / Ready for review
+CAL_LAST_COL = 16            # Q; O..Q are human-only
+CAL_AGENT_STATUSES = ("Drafting", "Ready for review")
 SHEETS_EXEMPT_KEYS = {"datavalidation", "setdatavalidation", "condition", "addconditionalformatrule",
                       "updateconditionalformatrule", "conditionalformats", "booleanrule", "rule"}
 A1_RE = re.compile(r"^(?:'?(?P<sheet>[^'!]+)'?!)?(?P<c1>[A-Za-z]{1,3})?(?P<r1>\d+)?"
@@ -162,8 +169,8 @@ def _range_dicts(value):
 
 
 def sheets_config(project: Path) -> dict:
-    """spreadsheet_id / tab / sheet_id from the `sheets:` block of config/settings.yaml."""
-    cfg = {"spreadsheet_id": "", "tab": "", "sheet_id": None}
+    """spreadsheet_id / tab / sheet_id / calendar_tab / calendar_sheet_id from `sheets:` in settings."""
+    cfg = {"spreadsheet_id": "", "tab": "", "sheet_id": None, "calendar_tab": "", "calendar_sheet_id": None}
     try:
         text = (project / "config" / "settings.yaml").read_text(encoding="utf-8")
     except OSError:
@@ -175,22 +182,36 @@ def sheets_config(project: Path) -> dict:
         if km:
             val = next((g for g in km.groups() if g is not None), "").strip()
             cfg[key] = val
-    sid = str(cfg["sheet_id"] or "").strip()
-    cfg["sheet_id"] = int(sid) if sid.lstrip("-").isdigit() else None
+    for key in ("sheet_id", "calendar_sheet_id"):
+        sid = str(cfg[key] or "").strip()
+        cfg[key] = int(sid) if sid.lstrip("-").isdigit() else None
     return cfg
 
 
-def _a1_parts(rng: str, tab: str):
-    """(sheet, c1, c2, r1, r2) or None when not A1. A range without a tab name gets sheet None."""
+def _tabs(cfg: dict) -> dict:
+    """tab name -> last column index, for the agent's own tabs."""
+    tabs = {cfg["tab"]: IDEAS_LAST_COL} if cfg["tab"] else {}
+    if cfg.get("calendar_tab"):
+        tabs[cfg["calendar_tab"]] = CAL_LAST_COL
+    return tabs
+
+
+def _a1_parts(rng: str, tabs):
+    """(sheet, c1, c2, r1, r2) or None when not A1. A range without a tab name gets sheet None.
+    `tabs` maps the agent's tab names to their last column (a bare str = the ideas tab)."""
+    if isinstance(tabs, str):
+        tabs = {tabs: IDEAS_LAST_COL}
     rng = rng.strip().replace("$", "")
-    if "!" not in rng and rng.strip("'").replace("''", "'") == tab:
-        return tab, 0, IDEAS_LAST_COL, None, None
+    bare = rng.strip("'").replace("''", "'")
+    if "!" not in rng and bare in tabs:
+        return bare, 0, tabs[bare], None, None
     m = A1_RE.match(rng)
     if not m:
         return None
     sheet = m.group("sheet").replace("''", "'").strip() if m.group("sheet") else None
+    last = tabs.get(sheet, IDEAS_LAST_COL)
     c1 = _col(m.group("c1")) if m.group("c1") else 0
-    c2 = _col(m.group("c2")) if m.group("c2") else (c1 if m.group("c1") and ":" not in rng else IDEAS_LAST_COL)
+    c2 = _col(m.group("c2")) if m.group("c2") else (c1 if m.group("c1") and ":" not in rng else last)
     r1 = int(m.group("r1")) if m.group("r1") else None
     r2 = int(m.group("r2")) if m.group("r2") else (r1 if ":" not in rng else None)
     return sheet, c1, c2, r1, r2
@@ -206,7 +227,30 @@ def _a1_ranges(tool_input):
                 yield rng, d.get("values", top_values)
 
 
-def _check_columns(parts, values) -> None:
+def _check_calendar_columns(parts, values) -> None:
+    _, c1, c2, r1, r2 = parts
+    if r1 == 1 and r2 == 1:
+        return  # header row (setup)
+    if c2 < CAL_STATUS_COL:
+        return
+    if c2 > CAL_STATUS_COL:
+        block("the agent never writes the calendar's human columns (Owner / Publish date / Published URL).")
+    if not isinstance(values, list) or not values:
+        block("calendar writes reaching the Status column must carry the values "
+              "(Drafting / Ready for review, on row creation only).")
+    for row in values:
+        if not isinstance(row, list):
+            continue
+        pos = CAL_STATUS_COL - c1
+        if 0 <= pos < len(row) and str(row[pos]).strip().lstrip("'") not in CAL_AGENT_STATUSES:
+            block("in the Content Calendar the agent may only write Status = Drafting or Ready for review. "
+                  "Only a human sets Scheduled / Published, and the agent never posts.")
+
+
+def _check_columns(parts, values, calendar_tab: str = "") -> None:
+    if calendar_tab and parts[0] == calendar_tab:
+        _check_calendar_columns(parts, values)
+        return
     _, c1, c2, r1, r2 = parts
     if r1 == 1 and r2 == 1:
         return  # header row (setup)
@@ -240,6 +284,8 @@ def check_sheets(tool: str, tool_input, project: Path) -> None:
 
     cfg = sheets_config(project)
     tab = cfg["tab"]
+    tabs = _tabs(cfg)
+    own_ids = {i for i in (cfg["sheet_id"], cfg["calendar_sheet_id"]) if i is not None}
     if not cfg["spreadsheet_id"] or not tab:
         block("config/settings.yaml → sheets.spreadsheet_id / tab is not set; set it before using Google Sheets.")
     for k, v in _walk(tool_input):
@@ -247,25 +293,26 @@ def check_sheets(tool: str, tool_input, project: Path) -> None:
                 and isinstance(v, str) and v.strip() != cfg["spreadsheet_id"]:
             block(f"only the configured spreadsheet ({cfg['spreadsheet_id']}) may be used.")
 
+    names = " / ".join(f"'{t}'" for t in tabs)
     for rng, values in _a1_ranges(tool_input):
-        parts = _a1_parts(rng, tab)
-        if parts is None or parts[0] is None or parts[0] != tab:
-            block(f"range '{rng}' is outside the agent's tab '{tab}'. The agent never reads or writes other "
-                  f"tabs of the team's spreadsheet; always prefix ranges with '{tab}'!.")
+        parts = _a1_parts(rng, tabs)
+        if parts is None or parts[0] is None or parts[0] not in tabs:
+            block(f"range '{rng}' is outside the agent's tabs ({names}). The agent never reads or writes other "
+                  f"tabs of the team's spreadsheet; always prefix ranges with the tab name and !.")
     if tool_input.get("includeGridData") and not tool_input.get("ranges"):
-        block(f"includeGridData needs explicit ranges on '{tab}' (other tabs are off limits).")
+        block(f"includeGridData needs explicit ranges on {names} (other tabs are off limits).")
 
     for k, v in _walk(tool_input):
         if isinstance(k, str) and k.lower() in ("sheetid", "sourcesheetid") and isinstance(v, int) \
-                and not isinstance(v, bool) and v != cfg["sheet_id"]:
+                and not isinstance(v, bool) and v not in own_ids:
             if cfg["sheet_id"] is None and k.lower() == "sheetid":
                 continue  # allowed only inside addSheet (checked below) before the id is known
-            block(f"sheetId {v} is not the agent's tab '{tab}' (sheet_id {cfg['sheet_id']}).")
+            block(f"sheetId {v} is not one of the agent's tabs ({names}; ids {sorted(own_ids)}).")
     for k, v in _walk(tool_input):
         if isinstance(k, str) and k.lower() == "addsheet" and isinstance(v, dict):
             title = ((v.get("properties") or {}).get("title") or "").strip()
-            if title != tab:
-                block(f"the agent may only add its own tab '{tab}'.")
+            if title not in tabs:
+                block(f"the agent may only add its own tabs ({names}).")
     if cfg["sheet_id"] is None and isinstance(tool_input.get("requests"), (list, str)):
         reqs = tool_input["requests"]
         if isinstance(reqs, str):
@@ -288,7 +335,7 @@ def check_sheets(tool: str, tool_input, project: Path) -> None:
         if t == "approved" or re.fullmatch(r'=\s*"approved"\s*', t):
             block("the agent must never write 'Approved'. Only a human approves ideas.")
     for rng, values in _a1_ranges(tool_input):
-        _check_columns(_a1_parts(rng, tab), values)
+        _check_columns(_a1_parts(rng, tabs), values, cfg["calendar_tab"])
 
 
 def check_mcp(tool: str, tool_input, project: Path = Path(".")) -> None:

@@ -1,4 +1,4 @@
-# Advance Academy – AI Social Media Content Agent (Phase 1)
+# Advance Academy – AI Social Media Content Agent (Phase 1 + 2)
 
 Every morning at ~06:45 UK time a Claude Code **scheduled task** starts a fresh cloud session on
 this repo and runs the `daily-run` skill:
@@ -9,6 +9,8 @@ state_io pull ─► collect (Python: fetch → normalize → prefilter → dedu
    ─► verify_quotes (Python) ─► fact-checker (sonnet, claims only) ⟲ fact_check_rounds (1)
    ─► finalize (Python: weighted score, priority, top 5–8)
    ─► Google Sheets, one tab 'Content AI Agent' in the team file: ideas (Status = New), pasted links
+   ─► Phase 2: ideas a human Approved ─► content-writer (sonnet, max 2/run) ─► content_rows check
+       ─► tab 'Content Calendar': one row per platform post (Drafting / Ready for review)
    ─► morning brief (+ urgent alert if Critical) ─► state_io commit (push branch `state`)
 ```
 Humans review in that tab (filter view **Cần duyệt**) and set Approved / Rejected / Later. The agent never
@@ -54,7 +56,8 @@ yesterday's file (one-day lag).
 | `.claude/agents/` | `triage`, `immigration-analyst`, `job-market-analyst`, `fact-checker` |
 | `.claude/hooks/` | `guard_rules.py` (PreToolUse), `check_run_complete.py` (Stop) |
 | `scripts/sheets_rows.py` | builds every Google Sheets write (fixed columns, idempotent upsert by Item ID) |
-| `docs/` | Google Sheets manual setup, Phase 2 design |
+| `scripts/content_rows.py` | Phase 2: approved ideas, package checks, calendar rows (append-only), suggested dates, library check, content due |
+| `docs/` | Google Sheets manual setup, Phase 2 design, topic-mode design (not built) |
 
 ## Normalized item
 `id, source, title, url, published_at, fetched_at, category, raw_excerpt` (+ `default_priority`,
@@ -93,5 +96,11 @@ In Claude Code: "Run the dry-run skill" runs everything except Google Sheets wri
 - `/loop 15m Run the dry-run skill with the offline collect, analyse at most 3 items, and compare the brief with the previous one` — iterate on agent prompts / `score-idea` examples and watch the brief change.
 - `/loop python3 -m pytest` (self-paced) while refactoring.
 
-## Phase 2
-Designed, not built: see [docs/phase2-design.md](docs/phase2-design.md).
+## Phase 2 – content for approved ideas
+Built: see [docs/phase2-design.md](docs/phase2-design.md). Needs the 'Content Calendar' tab set up
+once (`sheets-sync` procedure E step 5) and `sheets.calendar_sheet_id` filled in; until then the
+run skips Phase 2 and says so in the brief.
+
+## Topic mode
+Designed, not built: research a chosen topic end to end
+([docs/topic-mode-design.md](docs/topic-mode-design.md)).

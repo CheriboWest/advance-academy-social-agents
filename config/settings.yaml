@@ -59,9 +59,33 @@ sheets:
   owner_name: "Vi Dao Nguyen Tuong"   # the Owner; only they approve Immigration ideas
   owner_aliases: ["Vi"]               # values of the "Approved by" dropdown that mean the Owner
   stale_review_days: 3
+  # Phase 2: the agent's second tab (one row per platform post). Layout in scripts/content_rows.py.
+  calendar_tab: "Content Calendar"
+  calendar_sheet_id: 703244828   # numeric id of that tab (#gid= in its URL)
 
-# Content mix targets (Phase 2 placeholder: no data yet, not used for scoring in Phase 1)
+# Content mix targets (placeholder: no data yet, not used)
 content_mix:
   immigration: null
   job_market: null
   evergreen: null
+
+# Phase 2: content packages for ideas a human approved (see docs/phase2-design.md)
+content:
+  enabled: true
+  max_packages_per_run: 2          # approved ideas written per run (the rest wait for the next run)
+  default_platforms:               # used when the idea row names no platform
+    - FB Page (VI)
+    - TikTok (VI)
+    - Instagram (EN)
+  lead_days: 2                     # earliest suggested due date = today + lead_days
+  posts_per_platform_per_day: 1    # suggested dates avoid more than this per platform and day
+  posting_weekdays: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+  due_soon_days: 2                 # brief lists calendar items due within this many days
+  duplicate_threshold: 0.5         # library check: word-overlap (Jaccard) above this = possible duplicate
+
+# Brand voice basics checked by scripts/content_rows.py (tone rules: brand-voice skill)
+voice:
+  disclaimer_vi: "Thông tin tham khảo, không phải tư vấn pháp lý."
+  disclaimer_en: "General information, not legal advice."
+  cta_vi: "Cần hỗ trợ CV, phỏng vấn hay tìm nhà tuyển dụng bảo lãnh? Nhắn Advance Academy."
+  cta_en: "Need help with your CV, interviews or finding a visa sponsor? Message Advance Academy."

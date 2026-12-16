@@ -6,7 +6,7 @@ state/ is a separate shallow clone of that branch (gitignored in the main checko
     python -m scripts.state_io pull [--dry-run]     start a run: clean data/, clone state, write run_status
     python -m scripts.state_io commit [--dry-run] [--health-only]
                                                      apply staged updates, commit, push; ends the run
-    python -m scripts.state_io mark <flag>           set a run_status flag (ideas_written, sheets_failed, failed, ...)
+    python -m scripts.state_io mark <flag>           set a run_status flag (ideas_written, sheets_failed, calendar_failed, failed, ...)
     python -m scripts.state_io status                print run_status.json
 
 Nothing else (and never Claude directly) pushes: the push target is fixed to the state branch.
@@ -213,6 +213,7 @@ def run_log_entry(dd: Path, status: dict, report: dict, health_only: bool) -> di
     """One line per run (replaces a log table in the review sheet)."""
     scored = read_json(dd / "scored.json", []) or []
     written = (read_json(dd / "ideas_written.json", {}) or {}).get("written", [])
+    content = (read_json(dd / "calendar_written.json", {}) or {}).get("written", [])
     failed_sources = report.get("failed_sources", [])
     if status.get("failed") or health_only:
         outcome = "Failed"
@@ -230,6 +231,7 @@ def run_log_entry(dd: Path, status: dict, report: dict, health_only: bool) -> di
     return {"run_id": status.get("run_id"), "mode": status.get("mode"), "status": outcome,
             "finished_at": iso(now), "duration_s": duration, "fetched": counts.get("fetched"),
             "new": counts.get("new"), "analysed": len(scored), "written": len(written),
+            "content_packages": len(content),
             "failed_sources": failed_sources,
             "errors": list(status.get("notes") or []) + list(status.get("warnings") or [])}
 
@@ -302,7 +304,7 @@ def commit(dry_run: bool = False, health_only: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------- cli
-ALLOWED_FLAGS = {"ideas_written", "sheets_failed", "brief_sent", "failed"}
+ALLOWED_FLAGS = {"ideas_written", "sheets_failed", "calendar_failed", "brief_sent", "failed"}
 
 
 def main(argv: list[str] | None = None) -> int:

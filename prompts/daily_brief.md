@@ -26,6 +26,15 @@ Legal status wording: in_force → "In force"; laid_before_parliament → "Laid 
 (takes effect {effective_date})"; policy_announced → "Announced, rules not yet laid";
 proposed → "Proposal only – not law".
 
+**Content (Phase 2)** – only if any of these files exist:
+- *Drafted today:* for each op in `data/calendar_ops.json` (live: only ids in
+  `data/calendar_written.json`): "{title} – {n} posts ({platforms}) · {status}" (dry-run: "would write").
+- *Waiting:* {approved_ideas.deferred count} approved ideas wait for the next run (cap);
+  {approved_ideas.skipped} listed as "needs Owner approval: {title}".
+- *Due in the next {content_due.within_days} days* (from `data/content_due.json`, max 8 lines,
+  overdue first, marked ⏰): "{due} · {platform} · {title} · {status}{owner ? ' · ' + owner}".
+- If the Calendar was not set up or a Sheets error occurred, say so in one line.
+
 Footer (one line each, only if applicable):
 - Immigration ideas need Owner approval in the tab 'Content AI Agent' (filter view "Cần duyệt").
 - {counts.deferred} more new items deferred to tomorrow (volume cap).

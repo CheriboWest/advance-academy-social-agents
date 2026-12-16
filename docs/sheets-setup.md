@@ -57,6 +57,20 @@ The morning brief flags Immigration ideas approved by anyone else.
 New row → leave **Item ID empty** → URL in **Sources (U)** → optional note in **Title (D)**.
 Next morning the agent fills the same row (or marks it "[Not analysed – dropped by triage: …]").
 
-## 5. Run log
+## 5. Content Calendar tab (Phase 2)
+1. Add a second tab named exactly **Content Calendar**; put its `#gid=` number in
+   `config/settings.yaml → sheets.calendar_sheet_id`, commit.
+2. Row 1 headers A → Q: Content ID, Idea ID, Created in run, Title, Platform, Language, Format,
+   Script / Caption, Hashtags, Sources, Library check, Notes, Due date, Status, Owner, Publish date,
+   Published URL (meaning of each column: `docs/phase2-design.md`).
+3. Formatting: freeze row 1; wrap column H; dropdowns E (platforms), G (Reel, Carousel, Post, Story,
+   Short), N (Drafting, Ready for review, Scheduled, Published – grey, yellow, blue, green), O (Vi,
+   Admin); P date format.
+4. Filter views: **Cần duyệt nội dung** (N = Ready for review, sort M A→Z) and **Lịch đăng**
+   (N ≠ Published, sort M A→Z, then E).
+The agent only appends rows (A–N). People own Status after that, plus Owner, Publish date and
+Published URL. Do not insert or move columns in this tab either.
+
+## 6. Run log
 Not in the Sheet: each run appends one line (status, counts, failed sources, errors) to
 `run_log.jsonl` on the `state` branch. The morning brief is the daily summary.
