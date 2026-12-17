@@ -268,5 +268,35 @@
     "first_seen": "2026-12-16T06:53:40Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/common-travel-area"
+  },
+  "64d2e5fa71981154": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-17T06:52:24Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/operation-ford-elected-official-adviser-contacts"
+  },
+  "b29b35c49e655ff1": {
+    "outcome": "written",
+    "first_seen": "2026-12-17T06:52:24Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "2d195dd2bfdc67a6": {
+    "outcome": "written",
+    "first_seen": "2026-12-17T06:52:24Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "d2f801a71f453ca6": {
+    "outcome": "written",
+    "first_seen": "2026-12-17T06:52:24Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/eu-settlement-scheme-caseworker-guidance"
+  },
+  "f5938217fd25ec99": {
+    "outcome": "written",
+    "first_seen": "2026-12-17T06:52:24Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/family-life-as-a-partner-or-parent-private-life-and-exceptional-circumstance"
   }
 }
