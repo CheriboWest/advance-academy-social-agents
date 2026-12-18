@@ -298,5 +298,113 @@
     "first_seen": "2026-12-17T06:52:24Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/family-life-as-a-partner-or-parent-private-life-and-exceptional-circumstance"
+  },
+  "ed121f5bb2c96333": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-regional-and-local-authority-data"
+  },
+  "b3260908752c1d10": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/temporary-permission-to-stay-for-victims-of-human-trafficking-and-slavery-caseworker-guidance"
+  },
+  "4c1cb03e83e38ecd": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/registration-as-a-british-overseas-territories-citizen-botcf"
+  },
+  "730233343a12904c": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-ukf-guidance"
+  },
+  "c405bfa8aad24660": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/immigration-status-and-enforcement-action-caseworker-guidance"
+  },
+  "da8bb3e0cf9c7320": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-t-guidance"
+  },
+  "74f933315b2bd9c4": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/application-for-registration-as-a-british-citizen-form-ard"
+  },
+  "ea1d86582379b5ff": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-bota-guidance"
+  },
+  "fd2065f9b8ba2840": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/nationality-forms-guide"
+  },
+  "da9ed538102156ee": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/registration-as-british-if-your-mother-had-connection-to-a-british-overseas-territory"
+  },
+  "0446fd87cd9055d7": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-s-guidance"
+  },
+  "d9bdf4cfc2c1c429": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-ukm-guidance"
+  },
+  "02d53fcc0a2513d1": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/form-biot-guidance"
+  },
+  "d10baa1fe301ceb5": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/form-rs1-guidance"
+  },
+  "b0fb18a77fced983": {
+    "outcome": "written",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_mac",
+    "url": "https://www.gov.uk/government/publications/migration-advisory-committee-annual-report-2026"
+  },
+  "26627a90043c440d": {
+    "outcome": "written",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "ons_release_calendar",
+    "url": "https://www.ons.gov.uk/releases/foreigndirectinvestmentinvolvingukcompanies2025"
+  },
+  "bec21de7febcc1b1": {
+    "outcome": "written",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "3a679934502b467b": {
+    "outcome": "written",
+    "first_seen": "2026-12-18T06:52:00Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
   }
 }
