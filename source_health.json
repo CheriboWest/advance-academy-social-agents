@@ -1,56 +1,56 @@
 {
   "govuk_immigration_rules": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   },
   "govuk_statements_of_changes": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   },
   "govuk_home_office": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   },
   "govuk_ukvi": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   },
   "sponsor_register_workers": {
-    "consecutive_failures": 6,
-    "last_error": "ProxyError: HTTPSConnectionPool(host='assets.publishing.service.gov.uk', port=443): Max retries exceeded with url: /media/6b23af53151adcdc01d0c9b5/SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-17.csv (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-    "last_failed": "2026-12-18T06:47:09Z"
+    "consecutive_failures": 7,
+    "last_error": "ProxyError: HTTPSConnectionPool(host='assets.publishing.service.gov.uk', port=443): Max retries exceeded with url: /media/6b24f791e5a4867a05ed28e4/SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-18.csv (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
+    "last_failed": "2026-12-21T06:47:16Z"
   },
   "govuk_mac": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   },
   "parliament_home_office_statements": {
-    "consecutive_failures": 6,
+    "consecutive_failures": 7,
     "last_error": "ProxyError: HTTPSConnectionPool(host='questions-statements-api.parliament.uk', port=443): Max retries exceeded with url: /api/writtenstatements/statements?answeringBodies=1&take=20 (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or netwo",
-    "last_failed": "2026-12-18T06:47:09Z"
+    "last_failed": "2026-12-21T06:47:16Z"
   },
   "parliament_bills_immigration": {
-    "consecutive_failures": 6,
+    "consecutive_failures": 7,
     "last_error": "ProxyError: HTTPSConnectionPool(host='bills-api.parliament.uk', port=443): Max retries exceeded with url: /api/v1/Bills?SearchTerm=immigration&SortOrder=DateUpdatedDescending&Take=20 (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or net",
-    "last_failed": "2026-12-18T06:47:09Z"
+    "last_failed": "2026-12-21T06:47:16Z"
   },
   "parliament_committee_publications": {
-    "consecutive_failures": 6,
+    "consecutive_failures": 7,
     "last_error": "ProxyError: HTTPSConnectionPool(host='committees-api.parliament.uk', port=443): Max retries exceeded with url: /api/Publications?SearchTerm=immigration&Take=20 (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows thi",
-    "last_failed": "2026-12-18T06:47:09Z"
+    "last_failed": "2026-12-21T06:47:16Z"
   },
   "ons_release_calendar": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   },
   "manual_inbox": {
-    "last_ok": "2026-12-18T06:47:09Z",
+    "last_ok": "2026-12-21T06:47:16Z",
     "consecutive_failures": 0,
     "last_error": null
   }

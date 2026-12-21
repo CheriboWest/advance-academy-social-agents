@@ -406,5 +406,65 @@
     "first_seen": "2026-12-18T06:52:00Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "86c9c4386a6d4930": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-child-under-18-as-british-citizen-form-mn1"
+  },
+  "af9e801fe0c3b230": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-as-a-british-citizen-form-bota"
+  },
+  "6816e91ccf01b4bc": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/application-to-register-as-british-overseas-territories-citizen"
+  },
+  "984017c157e41a28": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-as-a-british-citizen-form-rs1"
+  },
+  "b1a2a000b7a4f646": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-as-a-british-citizen-form-t"
+  },
+  "afc6f8898585ebe0": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/registration-as-a-british-citizen-in-special-circumstances"
+  },
+  "f658ef746fde96fb": {
+    "outcome": "written",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "62aad0dc8f064112": {
+    "outcome": "written",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "438d9fecb77b28a0": {
+    "outcome": "written",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/eu-settlement-scheme-caseworker-guidance"
+  },
+  "9f6868821c937ad1": {
+    "outcome": "written",
+    "first_seen": "2026-12-21T06:52:10Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/exempt-exm"
   }
 }
