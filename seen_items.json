@@ -466,5 +466,23 @@
     "first_seen": "2026-12-21T06:52:10Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/exempt-exm"
+  },
+  "07a41f85a582c89c": {
+    "outcome": "written",
+    "first_seen": "2026-12-22T06:51:26Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "b3643ffcc91c51a9": {
+    "outcome": "written",
+    "first_seen": "2026-12-22T06:51:26Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "a8298da2467edf86": {
+    "outcome": "written",
+    "first_seen": "2026-12-22T06:51:26Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt"
   }
 }
