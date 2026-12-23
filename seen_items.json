@@ -484,5 +484,35 @@
     "first_seen": "2026-12-22T06:51:26Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt"
+  },
+  "774bfb82215bd29b": {
+    "outcome": "dropped",
+    "first_seen": "2026-12-23T06:52:05Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/publications/live-facial-recognition-deployment-records"
+  },
+  "25d47ef1e0c350e5": {
+    "outcome": "written",
+    "first_seen": "2026-12-23T06:52:05Z",
+    "source": "ons_release_calendar",
+    "url": "https://www.ons.gov.uk/releases/quarterlyeconomiccommentaryjulytoseptember2026"
+  },
+  "07d01caa94f1175c": {
+    "outcome": "written",
+    "first_seen": "2026-12-23T06:52:05Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "b6e8f79bdd230ccd": {
+    "outcome": "written",
+    "first_seen": "2026-12-23T06:52:05Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "c1f9c96f9c03f6c1": {
+    "outcome": "written",
+    "first_seen": "2026-12-23T06:52:05Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/biometric-information"
   }
 }
