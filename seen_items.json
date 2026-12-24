@@ -514,5 +514,29 @@
     "first_seen": "2026-12-23T06:52:05Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/biometric-information"
+  },
+  "f907ba2f5636e9a2": {
+    "outcome": "written",
+    "first_seen": "2026-12-24T06:52:08Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/illegal-working-penalties-uk-report"
+  },
+  "c429ad76d68eac04": {
+    "outcome": "written",
+    "first_seen": "2026-12-24T06:52:08Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "61ae453e8de3bb17": {
+    "outcome": "written",
+    "first_seen": "2026-12-24T06:52:08Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "eb2a0ffa63f30e2f": {
+    "outcome": "written",
+    "first_seen": "2026-12-24T06:52:08Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/eu-settlement-scheme-caseworker-guidance"
   }
 }

@@ -1,14 +1,14 @@
 {
-  "run_id": "2026-12-23",
+  "run_id": "2026-12-24",
   "rerun": 0,
   "mode": "live",
-  "finished_at": "2026-12-23T06:52:05Z",
+  "finished_at": "2026-12-24T06:52:08Z",
   "health_only": false,
   "counts": {
     "fetched": 1496,
-    "after_filter": 1461,
-    "new": 5,
-    "sent_to_triage": 5,
+    "after_filter": 1460,
+    "new": 4,
+    "sent_to_triage": 4,
     "deferred": 0,
     "immigration_new": 4
   },
