@@ -538,5 +538,17 @@
     "first_seen": "2026-12-24T06:52:08Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/eu-settlement-scheme-caseworker-guidance"
+  },
+  "594425dc1a685083": {
+    "outcome": "written",
+    "first_seen": "2026-12-25T06:50:53Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "f8d36968dfea3289": {
+    "outcome": "written",
+    "first_seen": "2026-12-25T06:50:53Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
   }
 }
