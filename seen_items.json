@@ -550,5 +550,17 @@
     "first_seen": "2026-12-25T06:50:53Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "2ab4e9fe83c252c0": {
+    "outcome": "written",
+    "first_seen": "2026-12-30T06:50:57Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "44c1302e399b4e62": {
+    "outcome": "written",
+    "first_seen": "2026-12-30T06:50:57Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
   }
 }
