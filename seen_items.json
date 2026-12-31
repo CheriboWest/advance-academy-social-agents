@@ -562,5 +562,29 @@
     "first_seen": "2026-12-30T06:50:57Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-students"
+  },
+  "ffedf15e32ff03b3": {
+    "outcome": "written",
+    "first_seen": "2026-12-31T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/guidance/financial-evidence-for-student-and-child-student-route-applicants"
+  },
+  "4420cc79a145707b": {
+    "outcome": "written",
+    "first_seen": "2026-12-31T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/student-route-caseworker-guidance"
+  },
+  "3a7f4538e25ac0d7": {
+    "outcome": "written",
+    "first_seen": "2026-12-31T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+  },
+  "1c67733cbb644374": {
+    "outcome": "written",
+    "first_seen": "2026-12-31T06:53:01Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/student-sponsor-guidance"
   }
 }
