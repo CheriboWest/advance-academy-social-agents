@@ -586,5 +586,35 @@
     "first_seen": "2026-12-31T06:53:01Z",
     "source": "govuk_ukvi",
     "url": "https://www.gov.uk/government/publications/student-sponsor-guidance"
+  },
+  "ab9351a652ca1bbd": {
+    "outcome": "dropped",
+    "first_seen": "2027-01-01T06:54:09Z",
+    "source": "govuk_ukvi",
+    "url": "https://www.gov.uk/government/publications/powers-and-operational-procedure-caseworker-guidance"
+  },
+  "8e5017840334dac3": {
+    "outcome": "dropped",
+    "first_seen": "2027-01-01T06:54:09Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/government/news/2026-wraps-with-the-lowest-small-boat-arrivals-in-6-years"
+  },
+  "62aa25e4e556e6ab": {
+    "outcome": "dropped",
+    "first_seen": "2027-01-01T06:54:09Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-index"
+  },
+  "f5afe5052090690b": {
+    "outcome": "dropped",
+    "first_seen": "2027-01-01T06:54:09Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-child-student"
+  },
+  "e5fe7375398b0e2a": {
+    "outcome": "dropped",
+    "first_seen": "2027-01-01T06:54:09Z",
+    "source": "govuk_home_office",
+    "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student"
   }
 }
